@@ -6,7 +6,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "web",
+        "apps/website",
         "run",
         "dev"
       ],
@@ -16,7 +16,7 @@
       "name": "offgrid-app",
       "runtimeExecutable": "app-venv/bin/python",
       "runtimeArgs": [
-        "app/server.py",
+        "apps/desktop/server/server.py",
         "8765"
       ],
       "port": 8765
@@ -39,7 +39,7 @@
         "STILLHERE_OLLAMA=127.0.0.1:11500",
         "STILLHERE_DATA=/private/tmp/claude-501/-Users-prestonmiller--claude-spares-spare-yncBGO/5b27ba88-dfa2-4df0-85aa-5e6e77d9e575/scratchpad/fresh-data",
         "app-venv/bin/python",
-        "app/server.py",
+        "apps/desktop/server/server.py",
         "8766"
       ],
       "port": 8766
@@ -51,7 +51,7 @@
         "STILLHERE_OLLAMA=127.0.0.1:47831",
         "STILLHERE_DATA=/private/tmp/claude-501/-Users-prestonmiller--claude-spares-spare-yncBGO/5b27ba88-dfa2-4df0-85aa-5e6e77d9e575/scratchpad/picker-data",
         "app-venv/bin/python",
-        "app/server.py",
+        "apps/desktop/server/server.py",
         "8767"
       ],
       "port": 8767
@@ -76,7 +76,7 @@
         "STILLHERE_OLLAMA=127.0.0.1:47940",
         "STILLHERE_DATA=/private/tmp/claude-501/-Users-prestonmiller--claude-spares-spare-yncBGO/5b27ba88-dfa2-4df0-85aa-5e6e77d9e575/scratchpad/light-data",
         "app-venv/bin/python",
-        "app/server.py",
+        "apps/desktop/server/server.py",
         "47901"
       ],
       "port": 47901
@@ -86,7 +86,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "web",
+        "apps/website",
         "run",
         "start",
         "--",
@@ -102,7 +102,7 @@
         "STILLHERE_DATA=/private/tmp/claude-501/-Users-prestonmiller--claude-spares-spare-yncBGO/5b27ba88-dfa2-4df0-85aa-5e6e77d9e575/scratchpad/sh-data",
         "STILLHERE_OLLAMA=127.0.0.1:47831",
         "app-venv/bin/python",
-        "app/server.py",
+        "apps/desktop/server/server.py",
         "8768"
       ],
       "port": 8768

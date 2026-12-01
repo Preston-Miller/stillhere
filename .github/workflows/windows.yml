@@ -1,4 +1,4 @@
-# Builds the Windows app and installer, then checks it on a real Windows machine (windows/smoke_test.py).
+# Builds the Windows app and installer, then checks it on a real Windows machine (apps/desktop/windows/smoke_test.py).
 # GitHub's Windows runners have no graphics card, so the answer timing is the processor-only worst case.
 # Private repos get 2,000 free Actions minutes a month and Windows minutes count double, so this runs only
 # when Windows-relevant files change, or by hand (Actions tab → Windows build → Run workflow).
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['windows/**', 'app/**', 'Final_Sources/**', '.github/workflows/windows.yml']
+    paths: ['apps/desktop/windows/**', 'apps/desktop/server/**', 'apps/desktop/VERSION', 'apps/desktop/MAPS_URL', 'packages/**', '.github/workflows/windows.yml']
 
 concurrency:
   group: windows-${{ github.ref }}
@@ -28,12 +28,12 @@ jobs:
       - name: Cache the Ollama download
         uses: actions/cache@v4
         with:
-          path: build/win/ollama-windows-amd64-*.zip
+          path: apps/desktop/windows/build/ollama-windows-amd64-*.zip
           key: ollama-windows-v0.40.16
 
       - name: Build
         shell: pwsh
-        run: windows/build.ps1
+        run: apps/desktop/windows/build.ps1
 
       - name: Cache AI models for the test
         uses: actions/cache@v4
@@ -43,7 +43,7 @@ jobs:
 
       - name: Smoke test
         shell: pwsh
-        run: python windows/smoke_test.py build\win\Stillhere\Stillhere.exe "${{ runner.temp }}\smoke" "${{ runner.temp }}\screenshot.png"
+        run: python apps/desktop/windows/smoke_test.py apps\desktop\windows\build\Stillhere\Stillhere.exe "${{ runner.temp }}\smoke" "${{ runner.temp }}\screenshot.png"
 
       - name: Screenshot
         if: always()
@@ -58,6 +58,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Stillhere-Setup
-          path: build/win/Stillhere-Setup-*.exe
+          path: apps/desktop/windows/build/Stillhere-Setup-*.exe
           compression-level: 0
           retention-days: 3
