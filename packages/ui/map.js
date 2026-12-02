@@ -2,6 +2,8 @@
 // plus the "Map regions" picker for downloading/removing states. Everything here works offline except downloads.
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 import * as geo from './coords.js';
+// MapLibre only finds its worker by itself on http(s) pages; the iPhone app serves this page from stillhere://.
+maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

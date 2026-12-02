@@ -22,6 +22,9 @@ struct WebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SchemeHandler(webFolder: web, router: Router(dataFolder: support)), forURLScheme: SchemeHandler.scheme)
         config.allowsInlineMediaPlayback = true
+        #if DEBUG
+        ConsoleBridge.install(on: config)
+        #endif
 
         let view = WKWebView(frame: .zero, configuration: config)
         view.isOpaque = false
@@ -36,3 +39,28 @@ struct WebView: UIViewRepresentable {
 
     func updateUIView(_ view: WKWebView, context: Context) {}
 }
+
+#if DEBUG
+/// Debug builds: the page's console output and uncaught errors go to the app log (filter on "[page]").
+final class ConsoleBridge: NSObject, WKScriptMessageHandler {
+    static func install(on config: WKWebViewConfiguration) {
+        let js = """
+        (function(){
+          const post = (level, args) => { try { window.webkit.messageHandlers.console.postMessage(level + ' ' + Array.from(args).map(a => {
+            if (a instanceof Error) return a.message + '\\n' + a.stack;
+            try { return typeof a === 'string' ? a : JSON.stringify(a); } catch (e) { return String(a); } }).join(' ')); } catch (e) {} };
+          for (const level of ['log', 'info', 'warn', 'error']) { const orig = console[level]; console[level] = function(){ post(level, arguments); orig.apply(console, arguments); }; }
+          addEventListener('error', e => post('uncaught', [e.message + ' @ ' + e.filename + ':' + e.lineno + (e.target && e.target.src ? ' (resource ' + e.target.src + ')' : '')]), true);
+          addEventListener('unhandledrejection', e => post('rejection', [e.reason]));
+          addEventListener('DOMContentLoaded', () => post('info', ['DOMContentLoaded ' + location.href]));
+        })();
+        """
+        config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.add(ConsoleBridge(), name: "console")
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        NSLog("[page] %@", String(describing: message.body))
+    }
+}
+#endif
