@@ -22,6 +22,9 @@ struct WebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(SchemeHandler(webFolder: web, router: Router(dataFolder: support)), forURLScheme: SchemeHandler.scheme)
         config.allowsInlineMediaPlayback = true
+        // No page zoom: iOS otherwise zooms in on focus for text boxes under 16px (the ask box is 15px).
+        let noZoom = "document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')"
+        config.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         #if DEBUG
         ConsoleBridge.install(on: config)
         #endif
@@ -30,6 +33,12 @@ struct WebView: UIViewRepresentable {
         view.isOpaque = false
         view.backgroundColor = .systemBackground
         view.scrollView.contentInsetAdjustmentBehavior = .never
+        // The page lays itself out to fill the view and scrolls inside its own panels, like an app.
+        // SwiftUI already shrinks the view above the keyboard; without this, WebKit also scrolls the
+        // whole page to reveal the focused box and the top bar slides off screen.
+        view.scrollView.isScrollEnabled = false
+        view.scrollView.bounces = false
+        view.scrollView.delegate = context.coordinator
         #if DEBUG
         view.isInspectable = true   // Safari > Develop > Simulator, for debugging the page
         #endif
@@ -38,6 +47,16 @@ struct WebView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {}
+
+    func makeCoordinator() -> PinnedScroll { PinnedScroll() }
+}
+
+/// Keeps the web view's outer scroll at the top-left and turns off page zoom.
+final class PinnedScroll: NSObject, UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if scrollView.contentOffset != .zero { scrollView.contentOffset = .zero }
+    }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
 }
 
 #if DEBUG
