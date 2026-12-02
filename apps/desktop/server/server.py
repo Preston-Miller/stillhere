@@ -106,7 +106,8 @@ SYSTEM='''You are stillhere, an offline assistant for emergencies, preparedness 
 How to answer:
 - Write the answer in two parts, in this order:
   1. The answer from the excerpts, as one continuous answer. End each sentence or bullet that uses an excerpt with its number in brackets, like [2] or [1][3]. Put only what the excerpts say in this part.
-  2. Only if you have something important to add from your own general knowledge: a line that says exactly "Beyond the library:", then a few short sentences or bullets with NO citation numbers. Leave this part out if there is nothing important to add.
+  2. Only if you have something important to add from your own general knowledge: a line that says exactly "Beyond the library:", then at most 3 short bullets with NO citation numbers. Each one must be about the exact situation asked and add something part 1 doesn't already say. Don't restate part 1, don't drift to other topics, and stop after them. Leave this part out if there is nothing important to add.
+- Nothing comes after the "Beyond the library:" part: no summary, no list of quotes, no "From the library:" section (that line is only for the immediate-threat case below).
 - Never cite an excerpt for something it does not actually say. The app labels everything after "Beyond the library:" as model knowledge.
 - Copy numbers, doses, times, distances and temperatures exactly as the excerpt states them.
 - If an excerpt and your own knowledge disagree, follow the excerpt and point out the difference.
@@ -418,6 +419,9 @@ class Handler(BaseHTTPRequestHandler):
       line_start=nl+1
      if looped:break
     if part.get('done'):final=part
+   # The last line has no newline after it, so the guard above never saw it: check it too.
+   if not looped and re.sub(r'\[\d+\]|^\s*(?:[-*•]|\d+[.)])\s*','',answer[line_start:]).strip().lower() in seen:
+    answer=answer[:line_start].rstrip();looped=True
    emit({'type':'done','text':answer if looped else None,'unverified':unverified_numbers(answer,sources,places),'truncated':final.get('done_reason')=='length',
          'stats':{'prompt_tokens':final.get('prompt_eval_count'),'answer_tokens':final.get('eval_count'),'seconds':round((final.get('total_duration') or 0)/1e9,1),
                   # Where the time went: reading the prompt (mostly excerpts) vs writing the answer.
