@@ -26,7 +26,7 @@ Needs full Xcode 16 or newer (the Mac App Store version, not just the command-li
 1. Open `ios/Stillhere.xcodeproj`.
 2. Pick an iPhone simulator and press Run.
 
-Team `VKPHQN7W3S` and bundle id `com.stillhere.ios` are already set. Pick the bundle id before the first TestFlight build,
+Team `VKPHQN7W3S` and bundle id `com.stillhereoffline.ios` are already set. Pick the bundle id before the first TestFlight build,
 because the page's saved settings are tied to it.
 
 Type-check the non-UI code without Xcode:

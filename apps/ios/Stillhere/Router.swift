@@ -1,12 +1,11 @@
-// The phone's stand-in for app/server.py: answers the same /api/* requests the shared UI (packages/ui) makes.
+// The phone's stand-in for apps/desktop/server/server.py: answers the same /api/* requests the shared UI
+// (packages/ui) makes. The AI (health, setup, chat, library) lives in the StillhereAI package.
 //
-// Foundation only, so it can be type-checked on a Mac without the iOS SDK:
-//   swiftc -typecheck ios/Stillhere/Router.swift ios/Stillhere/SchemeHandler.swift
-//
-// Done: chats, pins, location (files in Application Support, same formats as the desktop app).
-// Stubbed until the on-device AI, library search and maps land: health, setup, chat, library, maps, videos.
+// Done: chats, pins, location (files in Application Support, same formats as the desktop app), AI chat, Sources.
+// Stubbed until maps land: maps, place search. Not on the phone: videos, adding your own documents.
 
 import Foundation
+import StillhereAI
 
 struct Request {
     let method: String
@@ -15,22 +14,52 @@ struct Request {
     let body: Data
 }
 
-/// What a route sends back. `.stream` routes write NDJSON lines as they go, like the desktop server.
+/// A streaming reply in progress: write NDJSON lines as they come, like the desktop server.
+final class StreamSink: @unchecked Sendable {
+    let emit: (Data) -> Void
+    let finish: () -> Void
+    private let lock = NSLock()
+    private var cancel: (() -> Void)?
+    private var cancelled = false
+
+    init(emit: @escaping (Data) -> Void, finish: @escaping () -> Void) {
+        self.emit = emit
+        self.finish = finish
+    }
+
+    /// Called when the page stops the request (the Stop button, leaving the chat).
+    var onCancel: (() -> Void)? {
+        get { lock.withLock { cancel } }
+        set {
+            let now = lock.withLock { () -> Bool in cancel = newValue; return cancelled }
+            if now { newValue?() }
+        }
+    }
+
+    func cancelNow() {
+        let f = lock.withLock { () -> (() -> Void)? in cancelled = true; return cancel }
+        f?()
+    }
+}
+
+/// What a route sends back.
 enum Reply {
     case json(Int, Any)
     case raw(Int, Data, String)
-    case stream(String, (_ emit: @escaping (Data) -> Void, _ finish: @escaping () -> Void) -> Void)
+    case stream(String, (StreamSink) -> Void)
 }
 
 final class Router {
     let data: URL
+    let ai: AIService
     private let chats: URL
     private let pins: URL
     private let me: URL
     private let chatID = try! NSRegularExpression(pattern: "^[a-z0-9-]{8,64}$")
 
-    init(dataFolder: URL) {
+    init(dataFolder: URL, ai: AIService) {
         data = dataFolder
+        self.ai = ai
         chats = dataFolder.appendingPathComponent("chats", isDirectory: true)
         pins = dataFolder.appendingPathComponent("pins.json")
         me = dataFolder.appendingPathComponent("location.json")
@@ -40,18 +69,25 @@ final class Router {
     func handle(_ r: Request) -> Reply {
         switch (r.method, r.path) {
         case ("GET", "/api/health"):
-            // ollama:false makes the status bar say the AI isn't running, which is true until it's built.
-            return .json(200, ["ollama": false, "chat_model": "none", "chat_model_installed": false, "chunks": 0])
+            return .json(200, ai.health())
         case ("GET", "/api/setup"):
-            // ready:true keeps the desktop's model picker closed; the phone gets its own picker later.
-            return .json(200, ["ollama": false, "ready": true, "models": [:], "missing": [], "need_bytes": 0,
-                               "state": "idle", "done": 0, "total": 0, "chat_model": "none", "chosen": true,
-                               "tiers": [], "ram_gb": Double(ProcessInfo.processInfo.physicalMemory) / 1e9])
+            return .json(200, ai.setup())
+        case ("POST", "/api/setup/start"):
+            return .json(200, ai.startSetup())
+        case ("POST", "/api/models/use"), ("POST", "/api/models/remove"):
+            return .json(409, ["error": "The phone has one AI size."])
         case ("POST", "/api/chat"):
-            return .stream("application/x-ndjson") { emit, finish in
-                emit(Router.line(["type": "sources", "sources": []]))
-                emit(Router.line(["type": "error", "message": "The on-device AI isn't built into the phone app yet."]))
-                finish()
+            let ai = ai, body = r.body
+            return .stream("application/x-ndjson") { sink in
+                guard ai.canRun else {
+                    sink.emit(Router.line(["type": "error", "message": "The AI can't run in the iOS Simulator. Use a real iPhone."]))
+                    return sink.finish()
+                }
+                let task = Task {
+                    await ai.chat.run(body: body) { sink.emit(Router.line($0)) }
+                    sink.finish()
+                }
+                sink.onCancel = { task.cancel() }
             }
         case ("GET", "/api/chats"):
             return .json(200, listChats())
@@ -68,7 +104,9 @@ final class Router {
             if obj is NSNull { try? FileManager.default.removeItem(at: me) } else { save(r.body, to: me) }
             return .json(200, ["ok": true])
         case ("GET", "/api/library"):
-            return .json(200, ["mine": [], "builtin": [], "hidden": [], "categories": []])
+            return .json(200, ai.libraryListing())
+        case ("POST", "/api/library"):
+            return .json(400, ["error": "Adding your own documents isn't on the phone yet."])
         case ("GET", "/api/maps"):
             return .json(200, ["installed": [], "jobs": [:], "source": "",
                                "catalog_error": "Offline maps aren't in the phone app yet."])

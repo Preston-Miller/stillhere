@@ -1,11 +1,41 @@
 // Stillhere for iPhone: a full-screen web view around the same UI as the Mac and Windows apps.
 // Everything runs inside the app process; there is no local server. See ios/README.md.
 
+import StillhereAI
 import SwiftUI
 import WebKit
 
+/// One AI for the whole app, made at launch so model downloads left running in the background reconnect.
+enum Shared {
+    static let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Stillhere", isDirectory: true)
+    static let library = Bundle.main.resourceURL!.appendingPathComponent("library", isDirectory: true)
+    static let ai: AIService = {
+        #if targetEnvironment(simulator)
+        let canRun = false   // MLX needs a real GPU; the Simulator's Metal can't run it
+        #else
+        let canRun = true
+        #endif
+        return AIService(libraryRoot: library, database: library.appendingPathComponent("library.sqlite"),
+                         models: support.appendingPathComponent("models", isDirectory: true), canRun: canRun)
+    }()
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        _ = Shared.ai
+        return true
+    }
+
+    /// iOS woke the app because model downloads finished while it was in the background.
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        Shared.ai.store.backgroundCompletion = completionHandler
+    }
+}
+
 @main
 struct StillhereApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     var body: some Scene {
         WindowGroup {
             WebView().ignoresSafeArea(.container, edges: .bottom)
@@ -15,12 +45,10 @@ struct StillhereApp: App {
 
 struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Stillhere", isDirectory: true)
         let web = Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true)
 
         let config = WKWebViewConfiguration()
-        config.setURLSchemeHandler(SchemeHandler(webFolder: web, router: Router(dataFolder: support)), forURLScheme: SchemeHandler.scheme)
+        config.setURLSchemeHandler(SchemeHandler(webFolder: web, libraryFolder: Shared.library, router: Router(dataFolder: Shared.support, ai: Shared.ai)), forURLScheme: SchemeHandler.scheme)
         config.allowsInlineMediaPlayback = true
         // No page zoom: iOS otherwise zooms in on focus for text boxes under 16px (the ask box is 15px).
         let noZoom = "document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')"

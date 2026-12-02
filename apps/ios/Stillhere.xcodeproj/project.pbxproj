@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5A1000000000000000000011 /* StillhereAI in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1000000000000000000013 /* StillhereAI */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		5A1000000000000000000001 /* Stillhere.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stillhere.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -19,6 +23,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A1000000000000000000011 /* StillhereAI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +66,9 @@
 				5A1000000000000000000002 /* Stillhere */,
 			);
 			name = Stillhere;
+			packageProductDependencies = (
+				5A1000000000000000000013 /* StillhereAI */,
+			);
 			productName = Stillhere;
 			productReference = 5A1000000000000000000001 /* Stillhere.app */;
 			productType = "com.apple.product-type.application";
@@ -89,6 +97,9 @@
 			);
 			mainGroup = 5A1000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A1000000000000000000012 /* XCLocalSwiftPackageReference "StillhereAI" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A1000000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -185,6 +196,7 @@
 		5A100000000000000000000F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stillhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VKPHQN7W3S;
@@ -199,7 +211,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stillhere.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillhereoffline.ios;
 				PRODUCT_NAME = Stillhere;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -210,6 +222,7 @@
 		5A1000000000000000000010 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stillhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VKPHQN7W3S;
@@ -224,7 +237,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stillhere.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillhereoffline.ios;
 				PRODUCT_NAME = Stillhere;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -254,6 +267,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5A1000000000000000000012 /* XCLocalSwiftPackageReference "StillhereAI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = StillhereAI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5A1000000000000000000013 /* StillhereAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StillhereAI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5A100000000000000000000A /* Project object */;
 }

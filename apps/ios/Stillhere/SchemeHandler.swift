@@ -10,13 +10,16 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
     static let start = URL(string: "stillhere://app/index.html")!
 
     private let web: URL
+    private let library: URL   // the bundle's library/ folder; /files/<path> serves its Final_Sources
     private let router: Router
     private let queue = DispatchQueue(label: "stillhere.api", qos: .userInitiated, attributes: .concurrent)
     private var stopped = Set<ObjectIdentifier>()   // tasks the page cancelled (Stop button, navigation)
+    private var sinks: [ObjectIdentifier: StreamSink] = [:]   // streaming replies still running
     private let lock = NSLock()
 
-    init(webFolder: URL, router: Router) {
+    init(webFolder: URL, libraryFolder: URL, router: Router) {
         web = webFolder.standardizedFileURL
+        library = libraryFolder.standardizedFileURL
         self.router = router
     }
 
@@ -28,6 +31,15 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
             queue.async { self.answer(task, url: url, reply: self.router.handle(req)) }
             return
         }
+        if path.hasPrefix("/files/") {
+            // Library documents the answers cite. Only Final_Sources is reachable, as on the desktop.
+            let root = library.appendingPathComponent("Final_Sources").standardizedFileURL
+            let file = library.appendingPathComponent(String(path.dropFirst("/files/".count))).standardizedFileURL
+            guard file.path.hasPrefix(root.path + "/"), let d = try? Data(contentsOf: file) else {
+                send(task, url: url, status: 404, type: "text/plain", body: Data("not found".utf8)); return
+            }
+            return send(task, url: url, status: 200, type: Self.mime(file.pathExtension), body: d)
+        }
         let file = web.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
         guard file.path.hasPrefix(web.path + "/"), let d = try? Data(contentsOf: file) else {
             send(task, url: url, status: 404, type: "text/plain", body: Data("not found".utf8)); return
@@ -36,7 +48,8 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
-        lock.lock(); stopped.insert(ObjectIdentifier(task)); lock.unlock()
+        lock.lock(); stopped.insert(ObjectIdentifier(task)); let sink = sinks.removeValue(forKey: ObjectIdentifier(task)); lock.unlock()
+        sink?.cancelNow()
     }
 
     // MARK: Replies
@@ -50,8 +63,15 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
             send(task, url: url, status: status, type: type, body: d)
         case .stream(let type, let run):
             onMain(task) { self.respond(task, url: url, status: 200, type: type, length: nil) }
-            run({ chunk in self.onMain(task) { task.didReceive(chunk) } },
-                { self.onMain(task) { task.didFinish() } })
+            let id = ObjectIdentifier(task)
+            let sink = StreamSink(emit: { chunk in self.onMain(task) { task.didReceive(chunk) } },
+                                  finish: {
+                                      self.lock.lock(); self.sinks[id] = nil; self.lock.unlock()
+                                      self.onMain(task) { task.didFinish() }
+                                  })
+            lock.lock(); let gone = stopped.contains(id); if !gone { sinks[id] = sink }; lock.unlock()
+            if gone { return }
+            run(sink)
         }
     }
 
@@ -104,6 +124,7 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
         case "png": return "image/png"
         case "pbf": return "application/x-protobuf"
         case "pdf": return "application/pdf"
+        case "txt", "md": return "text/plain; charset=utf-8"
         default: return "application/octet-stream"
         }
     }
