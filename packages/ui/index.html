@@ -42,6 +42,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
 .side-foot{padding:10px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:none;background:none;color:var(--muted);border-radius:8px;font-size:15px}
 .iconbtn:hover{background:var(--hover);color:var(--ink)}
+/* Touch screens: the top-bar buttons (sidebar, new chat, close) at Apple's 44pt tap size, icons a bit larger. */
+@media (pointer:coarse){.iconbtn{width:44px;height:44px;font-size:19px}.iconbtn svg{width:23px;height:23px;flex-basis:23px}}
 .sideopen{display:none}
 .shell.side-closed .sideopen{display:inline-flex}
 .side-scrim{display:none}
@@ -121,11 +123,17 @@ button{font:inherit;cursor:pointer}
 .send{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;background:var(--ink);color:var(--panel);border:none;border-radius:50%}
 .send svg{width:18px;height:18px}
 .send:disabled{opacity:.5;cursor:default}
-/* Library on/off for this chat. On (lit) by default; off skips the library so answers start sooner. */
-.libbtn{display:inline-flex;align-items:center;gap:4px;height:36px;flex:0 0 auto;padding:0 11px;border:1px solid var(--line);border-radius:18px;background:none;color:var(--muted);font-size:13px;font-weight:600}
-.libbtn svg{width:14px;height:14px}
-.libbtn:hover{color:var(--ink);border-color:var(--muted)}
-.libbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Sources on/off for this chat, a switch just above the ask box on the right. On by default; off skips the library so answers start sooner. */
+.srcrow{display:flex;justify-content:flex-end;padding:0 6px 6px}
+.srcswitch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+/* The "Sources" pill is the knob: on the left and green when on, slid to the right and gray when off. */
+.srcswitch .knob{padding:4px 11px;border-radius:999px;background:var(--line);color:var(--muted);transition:background .15s,color .15s}
+.srcswitch .state{padding:4px 9px 4px 7px;min-width:2.4em;text-align:center;font-weight:500}
+.srcswitch[aria-checked="true"] .knob{background:var(--accent);color:#fff}
+.srcswitch[aria-checked="false"]{flex-direction:row-reverse}
+.srcswitch[aria-checked="false"] .state{padding:4px 7px 4px 9px}
+.srcswitch:hover{border-color:var(--muted)}
+@media (pointer:coarse){.srcswitch{font-size:14px}.srcswitch .knob{padding:6px 13px}.srcswitch .state{padding-top:6px;padding-bottom:6px}}
 .micbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted);padding:0}
 .micbtn svg{width:19px;height:19px}
 .micbtn.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:micpulse 1.4s ease-in-out infinite}
@@ -134,7 +142,7 @@ button{font:inherit;cursor:pointer}
 .readbtn{background:none;border:none;padding:0;margin-left:8px;color:var(--accent);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
 .readbtn svg{width:15px;height:15px}
 .relib{background:none;border:none;padding:0;margin-left:6px;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
-.msg.nolib .answer .grp.model::before{content:"Library off — the AI’s own knowledge"}
+.msg.nolib .answer .grp.model::before{content:"Sources off — the AI’s own knowledge"}
 .fineprint{text-align:center;font-size:12px;color:var(--muted);padding-top:8px}
 .regions .send,.placeholder .send{width:auto;height:auto;border-radius:var(--radius);padding:10px 16px;background:var(--accent);color:#fff;font-weight:600}
 .rfoot .send{width:100%}
@@ -477,10 +485,10 @@ button{font:inherit;cursor:pointer}
    </div>
   </div>
   <div class="composer-wrap">
+   <div class="srcrow"><button class="srcswitch" id="lib" type="button" role="switch" aria-checked="true"><span class="knob">Sources</span><span class="state">On</span></button></div>
    <form class="composer" id="form">
     <textarea id="input" rows="1" placeholder="Ask a question…" autofocus></textarea>
     <button class="micbtn" id="mic" type="button" hidden title="Ask out loud" aria-label="Ask out loud"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-    <button class="libbtn" id="lib" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Library</span></button>
     <button class="send" id="send" type="submit" aria-label="Send"></button>
    </form>
    <div class="voicenote" id="voiceNote" role="status" hidden></div>
@@ -887,7 +895,7 @@ function paintTurn(turn){
  turn.el.classList.toggle('nolib',!!turn.nolib);
  turn.el.querySelector('.answer').innerHTML=turn.text?render(turn):(turn.stopped?'':'');
  const st=turn.stats||{};
- turn.el.querySelector('.meta').textContent=[turn.stopped?'Stopped.':'',turn.truncated?'Answer hit the length limit and may be cut off.':'',st.seconds?`${st.seconds}s${turn.fast?' · fast answer':''}${turn.nolib?' · library off':''}`:''].filter(Boolean).join(' ');
+ turn.el.querySelector('.meta').textContent=[turn.stopped?'Stopped.':'',turn.truncated?'Answer hit the length limit and may be cut off.':'',st.seconds?`${st.seconds}s${turn.fast?' · fast answer':''}${turn.nolib?' · sources off':''}`:''].filter(Boolean).join(' ');
  if(VOICE_OUT&&turn.done&&turn.text){
   const b=document.createElement('button');b.type='button';b.className='readbtn';b.onclick=e=>{e.stopPropagation();speakingTurn===turn?hush():speakOut(speakable(turn.text),false,turn)};
   turn.el.querySelector('.meta').append(b);paintReadBtn(turn);
@@ -923,7 +931,7 @@ async function ask(q,once={}){
  addMessage('user',q);chat.messages.push({role:'user',content:q});
  const el=addMessage('assistant');const ans=el.querySelector('.answer');ans.classList.add('cursor');ans.innerHTML='<span class="meta">Searching the library…</span>';
  const nolib=once.library?false:chat.opts.nolib;
- if(nolib)ans.innerHTML='<span class="meta">Answering without the library…</span>';
+ if(nolib)ans.innerHTML='<span class="meta">Answering without sources…</span>';
  hush();
  const turn=makeTurn(el);turn.done=false;turn.nolib=nolib;turn.q=q;turn.el.classList.toggle('nolib',nolib);
  if(once.voice){turn.speak=true;turn.spoken=0}
@@ -1046,15 +1054,15 @@ async function refreshHistory(){
  });
 }
 
-// Library on/off for the open chat. Off stays off for that chat (saved with it); a new chat starts with it on.
+// Sources (the library) on/off for the open chat. Off stays off for that chat (saved with it); a new chat starts with it on.
 function paintLib(){
  const off=state.opts.nolib,b=$('#lib');
- b.setAttribute('aria-pressed',String(!off));b.querySelector('span').textContent=off?'Library off':'Library';
- b.title=off?'Library off: answers come from the AI’s own knowledge only, so they start sooner. Click to use the library again.':'Answers use your library and cite its pages. Click to turn the library off for this chat.';
- $('#input').placeholder=off?'Ask without the library…':'Ask a question…';
+ b.setAttribute('aria-checked',String(!off));b.querySelector('.state').textContent=off?'Off':'On';
+ b.title=off?'Sources off: answers come from the AI’s own knowledge only, so they start sooner. Turn on to use your library again.':'Answers use your library and cite its pages. Turn off to skip the library for this chat.';
+ $('#input').placeholder=off?'Ask without sources…':'Ask a question…';
 }
 $('#lib').onclick=()=>{
- state.opts.nolib=!state.opts.nolib;paintLib();$('#input').focus();
+ state.opts.nolib=!state.opts.nolib;paintLib();if(!TOUCH)$('#input').focus();   // on a phone, focusing would pop up the keyboard
  if(state.chatId&&state.saved.length)saveChat({id:state.chatId,saved:state.saved,opts:state.opts});
 };
 paintLib();

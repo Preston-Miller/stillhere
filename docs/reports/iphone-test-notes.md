@@ -5,10 +5,13 @@ Nothing here is decided or built yet.
 
 ## Chat
 
-- [ ] **Library button isn't obvious.** It's not clear that it turns the emergency guide search on and off.
+- [x] **Library button isn't obvious.** It's not clear that it turns the emergency guide search on and off.
+      Done: replaced by a "Sources" switch above the ask box, on the right, that says On or Off (all platforms). Answers made
+      with it off are labeled "Sources off".
 - [ ] **Freezer example question wraps to two lines** and the bubble looks odd. Keep the question, it's a good example;
       fix how it looks.
-- [ ] **New chat and menu buttons should be a little bigger.**
+- [x] **New chat and menu buttons should be a little bigger.** Done: on touch screens the top-bar buttons are
+      44pt tap targets (Apple's size, up from 34) with larger icons. Same for the close buttons on sources.
 
 - [x] **Tapping an Army guide citation shows only the title page.** It should open on the page the answer came from,
       and the rest of the guide should be scrollable too.
