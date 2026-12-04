@@ -10,8 +10,15 @@ Nothing here is decided or built yet.
       fix how it looks.
 - [ ] **New chat and menu buttons should be a little bigger.**
 
-- [ ] **Tapping an Army guide citation shows only the title page.** It should open on the page the answer came from,
+- [x] **Tapping an Army guide citation shows only the title page.** It should open on the page the answer came from,
       and the rest of the guide should be scrollable too.
+      Done: on the phone, PDFs open in iOS's own viewer at the cited page, every page scrollable (WebKit can only
+      show a PDF's first page inside the app's page). Also fixed: Sources categories didn't open on the phone.
+      The cited passage is marked with a yellow bar in the margin when it can be found (780 of 785 Army passages in a test; the misses
+      are figure-only pages). Done in the viewer goes straight back to the chat.
+- [x] **Web page and guide sources open as plain text, unformatted, with no highlight.** Done: they now open as a
+      formatted page (headings, bullet lists, the food charts as tables, a "saved offline copy of …" line with the
+      original link) with the same yellow bar beside the cited passage, scrolled to it. Mac and Windows get it too.
 
 ## Voice
 
@@ -35,9 +42,12 @@ Nothing here is decided or built yet.
 - [x] **"Hospitals near me" + Search jumps to the closest one only.** Want to still see all the dots from the results
       list after pressing Search. Done: a "near me" search shows every result as a red dot and Search fits them all
       on screen with My location. Tap a dot to open it. Picking a row from the list still flies to that one place.
+- [ ] **"See all" at the top of the map search suggestions** while typing, to show every result on the map in one tap.
+      Keep Search (return) doing the same thing too.
 - [x] **Drop the direction arrows from map search results.** Done: gone from the results list and the place card; the card now shows the distance once. Pins list arrows kept.
 - [x] **Scale bar and the info button at the bottom of the map are cut off.** Done: the map's bottom controls now
       sit above the iPhone's home bar.
+- [ ] **Drag and drop to move pins** on the map.
 
 ## Pin sharing
 

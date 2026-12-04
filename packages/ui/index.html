@@ -167,7 +167,29 @@ button{font:inherit;cursor:pointer}
 .view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .view .text{position:absolute;inset:0;overflow:auto;padding:22px 28px;white-space:pre-wrap;background:var(--panel)}
 .view .text a{color:var(--accent)}
+/* Text sources laid out as a page (formatSource); .cited is the passage the answer used. */
+.view .text.doc,.docview .text.doc{white-space:normal;line-height:1.6;font-size:15px}
+.text.doc h2{font-size:20px;line-height:1.3;margin:0 0 4px}
+.text.doc h3{font-size:14px;letter-spacing:.03em;text-transform:uppercase;margin:22px 0 6px}
+.text.doc p{margin:0 0 10px}
+.text.doc ul{margin:0 0 12px;padding-left:22px}.text.doc li{margin:0 0 5px}
+.text.doc .srcmeta{font-size:12px;color:var(--muted);margin-bottom:6px;overflow-wrap:anywhere}
+.text.doc .srcnote{font-size:12px;color:var(--muted);margin-bottom:6px}
+.text.doc .srcmeta+*:not(.srcnote),.text.doc .srcnote+*:not(.srcnote){margin-top:14px}
+.text.doc .tablewrap{overflow-x:auto;margin:4px 0 14px -14px;padding-left:14px}
+.text.doc table{border-collapse:collapse;font-size:13.5px;width:100%}
+.text.doc th,.text.doc td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line)}
+.text.doc th{font-weight:600}.text.doc tr.grp td{font-weight:600;background:var(--bg)}
+.text.doc .kv td:first-child{white-space:nowrap;color:var(--muted)}
+/* The cited passage: a yellow bar in the left margin, as in the iPhone's PDF viewer. */
+.text.doc .cited,.text.doc tr.cited td:first-child{position:relative}
+.text.doc .cited::before,.text.doc tr.cited td:first-child::before{content:"";position:absolute;left:-14px;top:0;bottom:0;width:4px;background:#f9c71a;border-radius:2px}
+.text.doc li.cited::before{left:-36px}
+.text.doc tr.cited::before{content:none}
+.text.doc p.cited:has(+.cited)::before{bottom:-10px}.text.doc li.cited:has(+.cited)::before{bottom:-5px}
+.text.doc h3.cited::before{bottom:-6px}
 .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:30px}
+.openpdf{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:600}
 .rtitle{font-weight:600;font-size:15px}
 .rinfo{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapview{height:100%;display:flex;flex-direction:column;background:var(--bg)}
@@ -708,6 +730,111 @@ const HEAD_RE=/^(?:(?:Title|Source|Retrieved|Status|Page-date-as-captured):.*\n|
 const stripHead=x=>(x||'').replace(HEAD_RE,'')
  .replace(/^Page-date-as-captured:\s*[A-Za-z]+\.?\s+\d{1,2},\s+\d{4}\s*/,'')
  .replace(/^Status:[^\n]*?(?:rights approval|approved procedure|baseline-reference(?:-UK)?|clinical-review-required|selection-required)\s*/,'');
+// iPhone: WebKit shows only the first page of a PDF inside the page, so PDFs open in iOS's own viewer instead.
+const NATIVE_PDF=!!window.webkit?.messageHandlers?.openPDF;
+// text: the passage the answer used; the viewer highlights it on the page when it can find it.
+function nativePDF(path,page,title,text){window.webkit.messageHandlers.openPDF.postMessage({path,page:page||1,title,text:(text||'').slice(0,6000)})}
+// ---- text sources as a readable page ----
+// The library's text files are lightly structured: a header of "Key: value" lines (source, dates, status), headings
+// in CAPS or underlined with ====, bullets (• or -), "label ....... value" lines, and "a | b" tables whose group
+// rows are underlined with ---. formatSource turns that into HTML; every block gets class "b" so markPassage can
+// find the cited passage in it.
+const META_RE=/^(Title|Source|Retrieved|Accessed|Publisher|Date last reviewed|Page-date-as-captured|Status|URL):\s*(.*)$/i;
+function formatSource(txt,fallbackTitle){
+ const lines=txt.replace(/\r/g,'').split('\n');
+ const meta={};let i=0,notes=[];
+ // Header: "Key: value" lines, a bare URL, a credit line ("The original is available free..."), or a CAPS title.
+ for(;i<Math.min(lines.length,12);i++){
+  const l=lines[i].trim();let m;
+  if(!l){if(Object.keys(meta).length)continue;else continue}
+  if((m=l.match(META_RE))){const k=m[1].toLowerCase();if(k==='source'&&!/^https?:/.test(m[2])){meta.publisher=meta.publisher||m[2]}else meta[k]=m[2];continue}
+  if(/^https?:\/\/\S+$/.test(l)){meta.source=meta.source||l;continue}
+  if(/^The original is available|does not (imply )?endorse/i.test(l)){notes.push(l);continue}
+  if(i===0&&!/[a-z]/.test(l)&&/[A-Z]{3}/.test(l)&&lines[i+1]?.trim().match(META_RE)){meta.title=meta.title||l;continue}
+  break;
+ }
+ const title=(meta.title||fallbackTitle||'').replace(/\s*\|.*$/,'');
+ const when=meta.retrieved||meta.accessed;
+ let html=`<h2>${esc(title)}</h2><div class="srcmeta">`+
+  (meta.source?`Saved offline copy of <a href="${esc(meta.source)}" target="_blank" rel="noopener">${esc(meta.source.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''))}</a>`:esc(meta.publisher||''))+
+  (when?` · saved ${esc(when)}`:'')+(meta['date last reviewed']||meta['page-date-as-captured']?` · page dated ${esc(meta['date last reviewed']||meta['page-date-as-captured'])}`:'')+
+  `</div>`+notes.map(n=>`<div class="srcnote">${esc(n)}</div>`).join('');
+ const body=lines.slice(i);
+ const isRule=l=>/^\s*(=+|-{3,})\s*$/.test(l);
+ const isBullet=l=>/^\s*(•|-|\*|–)\s+/.test(l);
+ const isCapsHead=l=>{const t=l.trim();return t.length>2&&t.length<90&&!/[a-z]/.test(t)&&/[A-Z]{3}/.test(t)&&!isBullet(l)&&!/\.{4,}|…{2,}/.test(t)};
+ const isLeader=l=>/^\s*\S.*?\s*(\.{4,}|…{2,})\s*\S/.test(l);
+ const isRow=l=>/\S\s*\|\s*\S/.test(l)&&!/^https?:/.test(l.trim());
+ let out=[],k=0;
+ while(k<body.length){
+  const l=body[k],t=l.trim();
+  if(!t||isRule(l)){k++;continue}
+  // Heading underlined with ==== (or a CAPS line).
+  if(/^\s*=+\s*$/.test(body[k+1]||'')||isCapsHead(l)){out.push(`<h3 class="b">${esc(t)}</h3>`);k+=/^\s*=+\s*$/.test(body[k+1]||'')?2:1;continue}
+  // A table: rows with |, group labels underlined with ---.
+  if(isRow(l)){
+   let rows=[],head=null;
+   while(k<body.length){
+    const r=body[k],rt=r.trim();
+    if(isRow(r)&&!/^-{3,}\s*\|/.test(rt)){const cells=rt.split('|').map(c=>c.trim());if(!head&&!rows.length)head=cells;else rows.push({cells});k++;continue}
+    if(/^-{3,}(\s*\|\s*-{3,})*$/.test(rt)){k++;continue}
+    if(rt&&/^\s*-{3,}\s*$/.test(body[k+1]||'')){rows.push({group:rt});k+=2;continue}
+    break;
+   }
+   const n=Math.max(head?.length||0,...rows.map(r=>r.cells?.length||0));
+   out.push(`<div class="tablewrap"><table>`+(head?`<thead><tr class="b">${head.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>`:'')+'<tbody>'+
+    rows.map(r=>r.group?`<tr class="b grp"><td colspan="${n}">${esc(r.group)}</td></tr>`:`<tr class="b">${r.cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>');
+   continue;
+  }
+  // "label ....... value" lines: a two-column list.
+  if(isLeader(l)){
+   let rows=[];
+   while(k<body.length&&isLeader(body[k])){const m=body[k].trim().match(/^(.*?)\s*(?:\.{4,}|…{2,})\s*(.*)$/);rows.push(m);k++}
+   out.push(`<div class="tablewrap"><table class="kv"><tbody>${rows.map(m=>`<tr class="b"><td>${esc(m[1].replace(/\*+$/,''))}</td><td>${esc(m[2].replace(/^\*+/,''))}</td></tr>`).join('')}</tbody></table></div>`);
+   continue;
+  }
+  // Bullets; a wrapped bullet continues on indented lines.
+  if(isBullet(l)){
+   let items=[];
+   while(k<body.length&&isBullet(body[k])){
+    let item=body[k].replace(/^\s*(•|-|\*|–)\s+/,'').trim();k++;
+    while(k<body.length&&body[k].trim()&&!isBullet(body[k])&&/^\s{2,}/.test(body[k])&&!isRule(body[k+1]||'')){item+=' '+body[k].trim();k++}
+    items.push(item);
+   }
+   out.push(`<ul>${items.map(x=>`<li class="b">${esc(x)}</li>`).join('')}</ul>`);
+   continue;
+  }
+  // A paragraph: join lines that were wrapped to ~80 columns.
+  let para=t;k++;
+  while(k<body.length){
+   const n=body[k],nt=n.trim();
+   if(!nt||isRule(n)||isBullet(n)||isRow(n)||isLeader(n)||isCapsHead(n)||/^\s*=+\s*$/.test(body[k+1]||''))break;
+   const prev=para.split('\n').pop();
+   if(prev.length<55||/[.:!?]$/.test(prev)&&prev.length<70)break;   // a short or finished line ends the paragraph
+   para+='\n'+nt;k++;
+  }
+  out.push(`<p class="b">${esc(para.replace(/\n/g,' '))}</p>`);
+ }
+ return html+out.join('');
+}
+// Marks the blocks holding the passage (compared as bare letters and digits, by its opening and closing words,
+// as the iPhone's PDF viewer does) and returns the first one.
+function markPassage(root,passage){
+ const norm=x=>(x||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+ const blocks=[...root.querySelectorAll('.b')];
+ let all='',at=[];
+ for(const b of blocks){at.push(all.length);all+=norm(b.textContent)}
+ const want=norm(passage),A=40;
+ if(want.length<A)return null;
+ let start=-1;
+ for(let skip=0;skip+A<=Math.min(want.length,400)&&start<0;skip+=A)start=all.indexOf(want.slice(skip,skip+A));
+ if(start<0)return null;
+ const tail=all.indexOf(want.slice(-A),start);
+ const end=tail>=0&&tail+A-start<=want.length*1.5+200?tail+A:start+want.length;
+ let first=null;
+ blocks.forEach((b,j)=>{const a=at[j],z=j+1<blocks.length?at[j+1]:all.length;if(z>start&&a<end){b.classList.add('cited');first=first||b}});
+ return first;
+}
 function openSource(turn,n,user=false){
  const s=turn.sources.find(x=>x.n===n);if(!s)return;
  if(state.selected!==turn){showSources(turn,n,user);return}
@@ -718,17 +845,26 @@ function openSource(turn,n,user=false){
  const view=$('#view');
  const url='/files/'+s.path.split('/').map(encodeURIComponent).join('/');
  if(s.kind==='pdf'){
+  if(NATIVE_PDF){
+   view.innerHTML=`<div class="placeholder"><button type="button" class="openpdf">Open ${s.page?'page '+s.page:'the guide'}</button></div>`;
+   view.querySelector('.openpdf').onclick=()=>nativePDF(s.path,s.page,s.title,stripHead(s.text));
+   // Tapped: open the guide and leave the reader closed, so Done in the viewer comes straight back to the chat.
+   if(user){nativePDF(s.path,s.page,s.title,stripHead(s.text));$('.app').classList.remove('reading');user=false}
+  }else
   // Query string forces a reload so the built-in PDF viewer honors a new #page on the same file.
   view.innerHTML=`<iframe title="${esc(srcLabel(s))}" src="${url}?p=${s.page}#page=${s.page}&view=FitH"></iframe>`;
  }else{
-  view.innerHTML=`<div class="text"></div>`;
-  const t=view.firstChild;
-  // Saved web pages include site navigation; lead with the matched passage, full text on request.
-  t.innerHTML=`<h3 style="margin:0 0 4px;white-space:normal">${esc(s.title)}</h3>`+
-   (s.url?`<div style="font-size:12px;margin-bottom:14px">Saved offline copy of <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a></div>`:'')+
-   `<div class="passage"></div>`+(s.kind==='web'?`<details style="margin-top:18px"><summary style="cursor:pointer;color:var(--muted)">Full saved page text</summary><div class="full" style="margin-top:8px;color:var(--muted)">Loading…</div></details>`:'');
-  t.querySelector('.passage').textContent=stripHead(s.text);
-  if(s.kind==='web')fetch(url).then(r=>r.text()).then(txt=>{t.querySelector('.full').textContent=stripHead(txt)});
+  // Saved web pages and guides are plain text: lay them out as a page and mark the passage the answer used.
+  view.innerHTML=`<div class="text doc"><div class="placeholder">Loading…</div></div>`;
+  const t=view.firstChild,want=state.activeSrc;
+  fetch(url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(txt=>{
+   if(state.activeSrc!==want)return;   // another source was picked meanwhile
+   t.innerHTML=formatSource(txt,s.title);
+   const first=markPassage(t,stripHead(s.text));
+   if(first)requestAnimationFrame(()=>{t.scrollTop=Math.max(0,first.offsetTop-t.offsetTop-70)});
+  }).catch(()=>{
+   t.innerHTML=`<h2>${esc(s.title)}</h2><p class="b"></p>`;t.querySelector('p').textContent=stripHead(s.text);
+  });
  }
  if(user)$('.app').classList.add('reading')
 }
@@ -1042,7 +1178,7 @@ function paintLibrary(){
    <div class="lnote">Answers don't use these. Restore one to put it back.</div>
    <div class="lgrid">${lib.hidden.map(d=>`<div class="ldoc removed" data-doc="${esc(d.doc)}" title="${esc(d.title)}">${badge(d,false)}<b>${esc(d.title)}</b><span class="meta2">${esc(meta(d))}</span><button class="restore">Restore</button></div>`).join('')}</div>`:'');
  const fi=$('#libFilter');fi.oninput=()=>{lib.filter=fi.value;paintLibrary();const g=$('#libFilter');g.focus();g.setSelectionRange(g.value.length,g.value.length)};
- $('#libList').querySelector('.addinput').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+ const add=$('#libList').querySelector('.addinput');if(add)add.onchange=e=>{addFiles(e.target.files);e.target.value=''};
  $('#libList').querySelectorAll('.catcard').forEach(el=>{
   el.onkeydown=e=>{if(e.key==='Enter')el.click()};
   el.onclick=()=>{lib.cat=el.dataset.cat;paintLibrary();$('#libList').scrollTop=0};
@@ -1076,11 +1212,12 @@ function bindCards(){
 }
 function openDoc(d){
  if(!d)return;
+ if(NATIVE_PDF&&/\.pdf$/i.test(d.path))return nativePDF(d.path,1,d.title);
  const url='/files/'+d.path.split('/').map(encodeURIComponent).join('/');const box=$('#libDoc');
  $('#libDocTitle').textContent=d.title;$('#libDocWrap').hidden=false;
  if(/\.pdf$/i.test(d.path))box.innerHTML=`<iframe title="${esc(d.title)}" src="${url}"></iframe>`;
  else if(/\.docx$/i.test(d.path))box.innerHTML='<div class="placeholder">Word files can\'t be previewed here, but answers can still cite them.</div>';
- else{box.innerHTML='<div class="text"></div>';const t=box.firstChild;t.textContent='Loading…';fetch(url).then(r=>r.text()).then(x=>t.textContent=stripHead(x)).catch(()=>t.textContent='Could not open this file.')}
+ else{box.innerHTML='<div class="text doc"></div>';const t=box.firstChild;t.textContent='Loading…';fetch(url).then(r=>r.text()).then(x=>t.innerHTML=formatSource(x,d.title)).catch(()=>t.textContent='Could not open this file.')}
 }
 function closeDoc(){$('#libDocWrap').hidden=true;$('#libDoc').innerHTML=''}
 $('#libBack').onclick=closeDoc;

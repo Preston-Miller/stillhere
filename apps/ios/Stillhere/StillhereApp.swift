@@ -71,6 +71,7 @@ struct WebView: UIViewRepresentable {
         config.userContentController.addUserScript(WKUserScript(source: "window.stillhereDevice='\(device)';window.stillhereHasGPS=true;window.stillhereVoiceIn=\(Voice.canListen)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(PinFiles.shared, name: "shareFile")   // Share pins: the share sheet
         config.userContentController.add(Voice.shared, name: "voice")   // talk to it, hear answers
+        config.userContentController.add(PDFReader.shared, name: "openPDF")   // cited guides, at the cited page
         #if DEBUG
         ConsoleBridge.install(on: config)
         #endif
@@ -91,6 +92,7 @@ struct WebView: UIViewRepresentable {
         Location.shared.web = view
         PinFiles.shared.web = view
         Voice.shared.web = view
+        PDFReader.shared.web = view
         view.load(URLRequest(url: SchemeHandler.start))
         return view
     }
