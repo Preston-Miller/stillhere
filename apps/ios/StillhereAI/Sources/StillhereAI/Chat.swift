@@ -6,10 +6,15 @@ import Foundation
 public final class ChatService: @unchecked Sendable {
     let engine: Engine
     let library: Library?
+    let maps: MapStore?
+    let pins: URL?, me: URL?   // the user's pins.json and location.json (Router writes them)
 
-    public init(engine: Engine, library: Library?) {
+    public init(engine: Engine, library: Library?, maps: MapStore? = nil, pins: URL? = nil, me: URL? = nil) {
         self.engine = engine
         self.library = library
+        self.maps = maps
+        self.pins = pins
+        self.me = me
     }
 
     /// Answers one chat request (the UI's JSON body). `emit` gets each event; returns when the answer is done.
@@ -30,8 +35,8 @@ public final class ChatService: @unchecked Sendable {
             // Reading excerpts is most of the wait before the first word (about 300 tokens a second on an iPhone),
             // so the phone sends fewer, shorter ones than the desktop: 3 sources, 2 passages each, one PDF page widened.
             var hits: [Hit] = []
+            let q = Self.retrievalQuery(messages)
             if !nolib, let library {
-                let q = Self.retrievalQuery(messages)
                 let vector = engine.hasEmbedder ? try await engine.embed(Library.queryText(q)) : nil
                 hits = fast ? library.search(q, vector: vector, limit: 3, widen: 0, passages: 1)
                      : library.search(q, vector: vector, limit: 3, widen: 1, carry: 80, passages: 2)
@@ -43,14 +48,19 @@ public final class ChatService: @unchecked Sendable {
                         "url": c.url as Any? ?? NSNull(), "text": h.text, "cosine": h.cosine, "year": c.year as Any? ?? NSNull(),
                         "dated": c.dated as Any? ?? NSNull(), "mine": false]
             }
-            emit(["type": "places", "places": []])   // offline maps aren't on the phone yet
+            // Map items: where the user is, their pins, and nearby places, only when the question is about places.
+            var places: [[String: Any]] = [], mapText = ""
+            if let maps, let pins, let me { (places, mapText) = MapContext.build(q, maps: maps, pins: pins, me: me) }
+            emit(["type": "places", "places": places])
             emit(["type": "sources", "sources": sources])
 
             let evidence = sources.map { s -> String in
                 let page = (s["page"] as? Int).map { ", page \($0)" } ?? ""
                 return "[\(s["n"]!)] \(s["title"]!)\(page)\(Self.dated(s))\n\(s["text"]!)"
             }.joined(separator: "\n\n")
-            let system = nolib ? Prompts.systemNolib : Prompts.system + "\n\nLIBRARY EXCERPTS:\n\n" + (evidence.isEmpty ? Prompts.noSources : evidence)
+            var system = nolib ? Prompts.systemNolib
+                : Prompts.system + "\n\nLIBRARY EXCERPTS:\n\n" + (!evidence.isEmpty ? evidence : mapText.isEmpty ? Prompts.noSources : Prompts.noSourcesMap)
+            if !mapText.isEmpty { system += Prompts.mapRules + "\n\nMAP DATA:\n\n" + mapText }
             var history = messages.map { m in
                 ["role": m["role"]!, "content": m["role"] == "assistant" ? Self.stripCitations(m["content"]!) : m["content"]!]
             }
@@ -90,7 +100,7 @@ public final class ChatService: @unchecked Sendable {
             }
             try Task.checkCancellation()
             let r = { (x: Double) in (x * 10).rounded() / 10 }
-            emit(["type": "done", "text": looped ? answer : NSNull(), "unverified": Self.unverifiedNumbers(answer, sources),
+            emit(["type": "done", "text": looped ? answer : NSNull(), "unverified": Self.unverifiedNumbers(answer, sources, places),
                   "truncated": stats?.truncated ?? false, "fast": fast, "nolib": nolib,
                   "stats": ["prompt_tokens": stats?.promptTokens ?? 0, "answer_tokens": stats?.answerTokens ?? 0,
                             "seconds": r((stats?.readSeconds ?? 0) + (stats?.writeSeconds ?? 0)),
@@ -99,6 +109,12 @@ public final class ChatService: @unchecked Sendable {
         } catch {
             emit(["type": "error", "message": error.localizedDescription])
         }
+    }
+
+    /// The map data block the model would get for this question (for map-check).
+    public func mapContext(_ question: String) -> String {
+        guard let maps, let pins, let me else { return "" }
+        return MapContext.build(question, maps: maps, pins: pins, me: me).1
     }
 
     // MARK: Helpers (same as server.py)
@@ -151,9 +167,10 @@ public final class ChatService: @unchecked Sendable {
             "does not apply: don't give the dose for the child's age.)"
     }
 
-    /// For each cited line, numbers that appear in none of the cited excerpts.
-    static func unverifiedNumbers(_ answer: String, _ sources: [[String: Any]]) -> [[String: Any]] {
-        let texts = Dictionary(uniqueKeysWithValues: sources.map { ("\($0["n"]!)", $0["text"] as! String) })
+    /// For each cited line, numbers that appear in none of the cited excerpts or map items.
+    static func unverifiedNumbers(_ answer: String, _ sources: [[String: Any]], _ places: [[String: Any]] = []) -> [[String: Any]] {
+        let texts = Dictionary(uniqueKeysWithValues: sources.map { ("\($0["n"]!)", $0["text"] as! String) }
+            + places.map { ("M\($0["m"]!)", $0["text"] as! String) })
         var flags: [[String: Any]] = []
         for (i, line) in answer.components(separatedBy: "\n").enumerated() {
             let cites = Set(line.matches(#"\[(M?\d+)\]"#).map { String($0.dropFirst().dropLast()) }.filter { texts[$0] != nil })

@@ -3,22 +3,27 @@
 
 import Foundation
 
+/// Our copies on R2 (same bucket as the maps), uploaded unchanged from mlx-community's Hugging Face repos at the commit in
+/// each folder name, with Qwen's license: `tools/release/r2-upload.mjs models`. Hosting them ourselves means a deleted or
+/// renamed Hugging Face repo can't break first-run setup.
+let modelHost = "https://pub-8e8246a9e76b4035ad440e9a10c7b024.r2.dev/models/"
+
 public struct ModelSpec: Sendable {
     public let name: String     // the desktop's (Ollama) name, which the shared UI uses
     let folder: String
-    let base: String            // pinned to a commit, so the files can't change under us
+    let base: String            // a folder per pinned commit, so the files can't change under us
     let files: [(String, Int64)]
     public var bytes: Int64 { files.reduce(0) { $0 + $1.1 } }
 
     public static let chat = ModelSpec(
         name: "qwen3.5:4b", folder: "qwen3.5-4b-4bit",
-        base: "https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/resolve/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c/",
+        base: modelHost + "qwen3.5-4b-4bit/0e7ffd5c/",           // mlx-community/Qwen3.5-4B-4bit @ 0e7ffd5c629e
         files: [("config.json", 3366), ("tokenizer_config.json", 1139), ("chat_template.jinja", 7756),
                 ("model.safetensors.index.json", 101_944), ("tokenizer.json", 19_989_343), ("model.safetensors", 3_034_300_695)])
 
     public static let embed = ModelSpec(
         name: "qwen3-embedding:0.6b", folder: "qwen3-embedding-0.6b-8bit",
-        base: "https://huggingface.co/mlx-community/Qwen3-Embedding-0.6B-8bit/resolve/407ad2329cd30702720aafe83f74a1ba30fdfbca/",
+        base: modelHost + "qwen3-embedding-0.6b-8bit/407ad232/", // mlx-community/Qwen3-Embedding-0.6B-8bit @ 407ad2329cd3
         files: [("config.json", 857), ("tokenizer_config.json", 5404), ("chat_template.jinja", 4116), ("generation_config.json", 117),
                 ("special_tokens_map.json", 613), ("added_tokens.json", 707), ("model.safetensors.index.json", 49_731),
                 ("tokenizer.json", 11_423_705), ("model.safetensors", 633_152_041)])

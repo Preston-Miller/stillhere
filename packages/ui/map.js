@@ -2,6 +2,7 @@
 // plus the "Map regions" picker for downloading/removing states. Everything here works offline except downloads.
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 import * as geo from './coords.js';
+import {toGPX,fromGPX} from './gpx.js';
 // MapLibre only finds its worker by itself on http(s) pages; the iPhone app serves this page from stillhere://.
 maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
@@ -57,6 +58,7 @@ async function load(){
   map.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-left');
   map.addControl(readoutControl,'bottom-left');
   bindCoordEvents();
+  bindCompass();
  }else if(any&&key!==installedKey){
   // States were added/removed: re-request tiles and frame the new set.
   map.getSource('protomaps')?.setTiles([location.origin+'/tiles/{z}/{x}/{y}.mvt?v='+key]);
@@ -79,7 +81,7 @@ function renderRegions(){
  const rows=[...byCode.values()].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name)).filter(s=>!filter||s.name.toLowerCase().includes(filter)||s.code.toLowerCase()===filter);
  const used=Object.values(inst).reduce((n,s)=>n+s.bytes,0);
  $('#regionsNote').innerHTML=info.catalog_error?`<span class="warn">${esc(info.catalog_error)}</span>`:
-  `Street-level maps of the states you pick, stored on this computer. Internet is needed only while downloading. Using ${gb(used)}.`;
+  `Street-level maps of the states you pick, stored on this ${DEVICE}. Internet is needed only while downloading. Using ${gb(used)}.`;
  $('#regionsList').innerHTML=rows.map(s=>{
   const j=jobs[s.code];const installed=!!inst[s.code];
   let right;
@@ -96,7 +98,7 @@ function renderRegions(){
  $('#regionsList').querySelectorAll('input[data-code]').forEach(cb=>cb.onchange=()=>{cb.checked?selected.add(cb.dataset.code):selected.delete(cb.dataset.code);renderRegions()});
  $('#regionsList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=async e=>{e.preventDefault();
   const name=byCode.get(b.dataset.remove)?.name||b.dataset.remove;
-  if(!await window.appConfirm({title:`Remove the ${name} map?`,message:'It will be deleted from this computer. You can download it again later.',ok:'Remove'}))return;
+  if(!await window.appConfirm({title:`Remove the ${name} map?`,message:`It will be deleted from this ${DEVICE}. You can download it again later.`,ok:'Remove'}))return;
   await fetch('/api/maps/'+b.dataset.remove,{method:'DELETE'});load()});
  $('#regionsList').querySelectorAll('[data-retry]').forEach(b=>b.onclick=async e=>{e.preventDefault();await fetch(`/api/maps/${b.dataset.retry}/install`,{method:'POST'});load()});
 }
@@ -108,7 +110,7 @@ $('#regionsGo').onclick=async()=>{
  load();
 };
 $('#regionsSearch').oninput=e=>{filter=e.target.value.trim().toLowerCase();renderRegions()};
-function openRegions(open){$('#regions').hidden=!open;if(open){$('#pinsPanel').hidden=true;setPlacing(false)}if(open){load().then(renderRegions);$('#regionsSearch').focus()}}
+function openRegions(open){$('#regions').hidden=!open;if(open){$('#pinsPanel').hidden=true;setPlacing(false)}if(open){load().then(renderRegions);if(!TOUCH)$('#regionsSearch').focus()}}   // on a phone, focus would pop up the keyboard over the list
 $('#regionsBtn').onclick=()=>openRegions($('#regions').hidden);
 $('#regionsClose').onclick=()=>openRegions(false);
 $('#mapEmptyBtn').onclick=()=>openRegions(true);
@@ -161,10 +163,71 @@ function newId(){return crypto.randomUUID?.()||Date.now().toString(36)+Math.rand
 
 // ---------------- My location ----------------
 // Not a pin: one spot, saved on its own (location.json), drawn as a blue dot above the pins, never grouped.
-// Set by hand, since computers have no GPS and Wi-Fi location needs internet. "Hospitals near me" searches start
-// from it, and pins and search results show how far they are from it.
-let me=null;
-async function loadMe(){me=await fetch('/api/location').then(r=>r.json()).catch(()=>null);refreshPins();renderPinList();paintMeChip()}
+// On a computer it's set by hand, since computers have no GPS and Wi-Fi location needs internet. On the phone it's the
+// live GPS while the app is open (the app writes location.json and calls stillhereGPS), and can't be set or moved.
+// "Hospitals near me" searches start from it, and pins and search results show how far they are from it.
+const GPS=!!window.stillhereHasGPS;
+let me=null,gps=null;   // gps: 'on', 'waiting' (me is the last fix, if any) or 'denied'
+function takeMe(o){
+ gps=o?.gps||null;
+ me=o&&typeof o.lng==='number'?{lng:o.lng,lat:o.lat,...(o.at?{at:o.at,accuracy:o.accuracy}:{})}:null;
+}
+async function loadMe(){takeMe(await fetch('/api/location').then(r=>r.json()).catch(()=>null));refreshPins();renderPinList();paintMeChip()}
+if(GPS)window.stillhereGPS=o=>{
+ const prev=me,was=gps;takeMe(o);refreshPins();
+ if(follow!=='off'&&me&&map)map.easeTo({center:[me.lng,me.lat],duration:600});
+ paintArrows();
+ // The pin list shows distances; redraw it only when they'd visibly change.
+ if(was!==gps||!prev!==!me||(prev&&me&&geo.distance([prev.lng,prev.lat],[me.lng,me.lat])>25))renderPinList();
+};
+// ---------------- compass (phone) ----------------
+// Which way the phone points (degrees from true north) and the magnetic declination here, sent by the iPhone app.
+// Drawn as a cone on the blue dot, turns the map in heading-up mode, and points arrows at places from where you stand.
+let hdg=null,decl=null,follow='off';   // follow: 'off', 'me' (keep My location centered) or 'heading' (and turn the map with you)
+if(GPS)window.stillhereHeading=o=>{
+ hdg=o.h;if(o.decl!=null)decl=o.decl;
+ map?.getSource('me')?.setData(meData());
+ if(follow==='heading'&&map)map.jumpTo({bearing:hdg,...(me?{center:[me.lng,me.lat]}:{})});
+ paintArrows();
+};
+// An arrow toward a place, turned as the phone turns (paintArrows). Empty on a computer, which has no compass.
+function arrowTo(lng,lat){return GPS?`<span class="arw" data-lng="${lng}" data-lat="${lat}" aria-hidden="true">↑</span>`:''}
+let arrowFrame=0;
+function paintArrows(){
+ if(arrowFrame)return;
+ arrowFrame=requestAnimationFrame(()=>{
+  arrowFrame=0;
+  for(const a of document.querySelectorAll('.arw')){
+   const ok=me&&hdg!=null;a.style.visibility=ok?'visible':'hidden';
+   if(ok)a.style.transform=`rotate(${Math.round(geo.bearing([me.lng,me.lat],[+a.dataset.lng,+a.dataset.lat])-hdg)}deg)`;
+  }
+  for(const d of document.querySelectorAll('.dto'))d.textContent=fromMe(+d.dataset.lng,+d.dataset.lat);
+ });
+}
+// The location button (phone only): first tap keeps you centered, second also turns the map the way you face.
+const locBtn=document.createElement('button');locBtn.type='button';locBtn.className='locbtn';locBtn.dataset.mode='off';
+locBtn.title='Follow my location';locBtn.setAttribute('aria-label','Follow my location');
+locBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7.1 2.8 2.8 7.1z" stroke-linejoin="round"/></svg>';
+function setFollow(m,move=true){
+ if(m!=='off'&&!me){toast(gps==='denied'?'Location is off for Stillhere. Turn it on in Settings, Privacy & Security, Location Services.':'Waiting for a GPS fix. Outdoors with a clear sky it comes faster.');m='off'}
+ follow=m;locBtn.dataset.mode=m;
+ locBtn.title=m==='me'?'Turn the map the way you face':m==='heading'?'Back to north up':'Follow my location';
+ if(m==='off'||!move)return;
+ userMoved=true;
+ map.easeTo({center:[me.lng,me.lat],zoom:Math.max(map.getZoom(),15),bearing:m==='heading'&&hdg!=null?hdg:0,duration:700});
+}
+// Going to a place stops following, or the next GPS fix or heading would pull the map back.
+function unfollow(){if(follow!=='off')setFollow('off',false)}
+locBtn.onclick=()=>setFollow(follow==='off'?'me':follow==='me'&&hdg!=null?'heading':'me');
+function bindCompass(){
+ if(!GPS)return;
+ map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';d.appendChild(locBtn);return d},onRemove(){}},'top-right');
+ // Moving the map yourself stops following; turning it yourself (or tapping the compass) stops heading-up.
+ map.on('dragstart',e=>{if(e.originalEvent&&follow!=='off')setFollow('off')});
+ map.on('rotatestart',e=>{if(e.originalEvent&&follow==='heading')setFollow('me',false)});
+ map.getContainer().querySelector('.maplibregl-ctrl-compass')?.addEventListener('click',()=>{if(follow==='heading')setFollow('me',false)},true);
+}
+function ago(t){const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`}
 function saveMe(){
  fetch('/api/location',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(me?{lng:me.lng,lat:me.lat}:null)})
   .catch(e=>console.warn('Could not save your location',e));
@@ -177,16 +240,20 @@ function setMeAt(lng,lat){
 function clearMe(){const prev=me;me=null;saveMe();toast('Cleared your location.',()=>{me=prev;saveMe()})}
 // While no location is set, a chip above the map offers to set one. It can be hidden for good (this computer).
 let meChipHidden=false;try{meChipHidden=localStorage.getItem('meChipHidden')==='1'}catch{}
-function paintMeChip(){$('#meChip').hidden=!!me||meChipHidden}
+function paintMeChip(){$('#meChip').hidden=GPS||!!me||meChipHidden}
 $('#meChipX').onclick=()=>{meChipHidden=true;try{localStorage.setItem('meChipHidden','1')}catch{};if(placing==='me')setPlacing(false);paintMeChip()};
 function goToMe(){if(!me)return;userMoved=true;map.flyTo({center:[me.lng,me.lat],zoom:Math.max(map.getZoom(),13)});map.once('moveend',openMe)}
 function openMe(){
  if(!me)return;popup?.remove();
  const box=document.createElement('div');box.className='spop mepop';
- box.innerHTML=`<b>My location</b><span class="sub">“Near me” searches start here. Drag the dot to move it.</span><div class="ll">${esc(fmtCoord(me.lat,me.lng))}</div>`+
-  '<button type="button" data-a="copy">Copy</button><button type="button" data-a="move">Move</button><button type="button" data-a="clear">Clear</button>';
+ const sub=!GPS?'“Near me” searches start here. Drag the dot to move it.'
+  :gps==='on'?`From GPS${me.accuracy?`, within about ${me.accuracy} m`:''}. “Near me” searches start here.`
+  :`Last GPS fix, ${me.at?ago(me.at):'a while ago'}. Waiting for a new one.`;
+ box.innerHTML=`<b>My location</b><span class="sub">${esc(sub)}</span><div class="ll">${esc(fmtCoord(me.lat,me.lng))}</div>`+
+  '<button type="button" data-a="copy">Copy</button>'+(GPS?'':'<button type="button" data-a="move">Move</button><button type="button" data-a="clear">Clear</button>');
  popup=new maplibregl.Popup({offset:12,maxWidth:'260px'}).setLngLat([me.lng,me.lat]).setDOMContent(box).addTo(map);
  box.querySelector('[data-a=copy]').onclick=()=>{popup.remove();copyText(fmtCoord(me.lat,me.lng))};
+ if(GPS)return;
  box.querySelector('[data-a=move]').onclick=()=>{popup.remove();setPlacing('me')};
  box.querySelector('[data-a=clear]').onclick=()=>{popup.remove();clearMe()};
 }
@@ -209,7 +276,7 @@ function savePins(){
  renderPinList();
 }
 function pinData(){return {type:'FeatureCollection',features:pins.map(p=>({type:'Feature',properties:{id:p.id,label:p.label||'',kind:KINDS[p.kind]?p.kind:'other'},geometry:{type:'Point',coordinates:[p.lng,p.lat]}}))}}
-function meData(){return {type:'FeatureCollection',features:me?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[me.lng,me.lat]}}]:[]}}
+function meData(){return {type:'FeatureCollection',features:me?[{type:'Feature',properties:{stale:GPS&&gps!=='on',...(hdg!=null?{hdg}:{})},geometry:{type:'Point',coordinates:[me.lng,me.lat]}}]:[]}}
 function refreshPins(){map?.getSource('pins')?.setData(pinData());map?.getSource('me')?.setData(meData())}
 function pinImage(color){
  const r=2,w=26,h=34,c=document.createElement('canvas');c.width=w*r;c.height=h*r;
@@ -219,6 +286,13 @@ function pinImage(color){
  g.shadowColor='transparent';g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
  g.beginPath();g.arc(13,13,4,0,2*Math.PI);g.fillStyle='#fff';g.fill();
  return {img:{width:w*r,height:h*r,data:g.getImageData(0,0,w*r,h*r).data},r};
+}
+function coneImage(){   // the heading cone behind the blue dot: a wedge pointing up that fades out
+ const r=2,s=96,c=document.createElement('canvas');c.width=c.height=s*r;
+ const g=c.getContext('2d');g.scale(r,r);
+ const grad=g.createRadialGradient(s/2,s/2,4,s/2,s/2,s/2);grad.addColorStop(0,'rgba(47,111,208,.55)');grad.addColorStop(1,'rgba(47,111,208,0)');
+ g.beginPath();g.moveTo(s/2,s/2);g.arc(s/2,s/2,s/2,-Math.PI/2-.5,-Math.PI/2+.5);g.closePath();g.fillStyle=grad;g.fill();
+ return {width:s*r,height:s*r,data:g.getImageData(0,0,s*r,s*r).data};
 }
 function addPinLayers(){
  if(map.getSource('pins'))return;
@@ -234,8 +308,11 @@ function addPinLayers(){
    'text-field':['get','label'],'text-font':['Noto Sans Medium'],'text-size':14,'text-anchor':'top','text-offset':[0,.25],'text-max-width':12,'text-optional':true},
   paint:{'text-color':d?'#e7e8e3':'#1d1f1c','text-halo-color':d?'#151714':'#fff','text-halo-width':1.6}});
  map.addSource('me',{type:'geojson',data:meData()});   // after the pins, so it draws on top
- map.addLayer({id:'me-halo',type:'circle',source:'me',paint:{'circle-radius':18,'circle-color':'#2f6fd0','circle-opacity':.2}});
- map.addLayer({id:'me-dot',type:'circle',source:'me',paint:{'circle-radius':8,'circle-color':'#2f6fd0','circle-stroke-width':3,'circle-stroke-color':'#fff'}});
+ if(!map.hasImage('me-cone'))map.addImage('me-cone',coneImage(),{pixelRatio:2});
+ map.addLayer({id:'me-cone',type:'symbol',source:'me',filter:['has','hdg'],
+  layout:{'icon-image':'me-cone','icon-rotate':['get','hdg'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true}});
+ map.addLayer({id:'me-halo',type:'circle',source:'me',paint:{'circle-radius':18,'circle-color':['case',['get','stale'],'#8a8f98','#2f6fd0'],'circle-opacity':.2}});
+ map.addLayer({id:'me-dot',type:'circle',source:'me',paint:{'circle-radius':8,'circle-color':['case',['get','stale'],'#8a8f98','#2f6fd0'],'circle-stroke-width':3,'circle-stroke-color':'#fff'}});
 }
 function bindPinEvents(){
  const cv=map.getCanvas();
@@ -261,7 +338,7 @@ function bindPinEvents(){
   e.preventDefault();drag={p,start:e.point,from:[p.lng,p.lat],moved:false};
  });
  map.on('mousedown','me-dot',e=>{
-  if(placing||measuring||e.originalEvent.button!==0||!me)return;
+  if(GPS||placing||measuring||e.originalEvent.button!==0||!me)return;
   e.preventDefault();drag={p:me,me:true,start:e.point,from:[me.lng,me.lat],moved:false};
  });
  map.on('mousemove',e=>{
@@ -286,13 +363,14 @@ function editPin(p){
   <select name="kind">${Object.entries(KINDS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}</select>
   <textarea name="note" maxlength="1000" placeholder="Notes (optional)"></textarea>
   <div class="coords">${esc(fmtCoord(p.lat,p.lng))}</div>
-  <div class="row"><button type="button" class="del">Delete</button><button type="submit" class="save">Save</button></div>`;
+  <div class="row"><button type="button" class="del">Delete</button>${p._new?'':`<button type="button" class="shr">${SHARE}</button>`}<button type="submit" class="save">Save</button></div>`;
  f.label.value=p.label;f.kind.value=KINDS[p.kind]?p.kind:'other';f.note.value=p.note||'';
  let saved=false;
  f.onsubmit=e=>{e.preventDefault();
   p.label=f.label.value.trim();p.kind=f.kind.value;p.note=f.note.value.trim();delete p._new;saved=true;
   refreshPins();savePins();
   popup.remove()};
+ const shr=f.querySelector('.shr');if(shr)shr.onclick=()=>shareGPX([p],p.label||'Stillhere pin');
  f.querySelector('.del').onclick=()=>{
   const wasNew=p._new;saved=true;removePin(p);popup.remove();
   if(!wasNew)toast(`Deleted “${p.label||'Untitled pin'}”.`,()=>{pins.push(p);refreshPins();savePins()});
@@ -312,7 +390,7 @@ function toast(msg,undo){
 function setPlacing(on){
  if(on&&measuring)endMeasure();
  placing=on;$('#pinsBtn').classList.toggle('on',on==='pin');$('#meBtn').classList.toggle('on',on==='me');$('#meBtn').textContent=on==='me'?'Cancel':'Set location';$('#pinHint').hidden=!on;
- $('#pinHint').textContent=on==='me'?'Click the map where you are · Esc to cancel':'Click the map to place the pin · Esc to cancel';
+ $('#pinHint').textContent=(on==='me'?`${TAP} the map where you are`:`${TAP} the map to place the pin`)+(TOUCH?'':' · Esc to cancel');
  if(map)map.getCanvas().style.cursor=on?'crosshair':'';
 }
 function renderPinList(){
@@ -321,16 +399,19 @@ function renderPinList(){
  const list=saved.sort((a,b)=>(a.label||'~').localeCompare(b.label||'~'));
  // My location isn't a pin or counted as one; it sits on top here so it can be found when it's off-screen.
  const meRow=me?`<div class="rrow merow"><span class="medot"></span><span class="rname"><b>My location</b></span><span class="rsize">${esc(fmtCoord(me.lat,me.lng))}</span></div>`:'';
- $('#pinsList').innerHTML=meRow+(list.map(p=>`<div class="rrow" data-id="${esc(p.id)}"><span class="pdot" style="background:${KINDS[p.kind]?.[1]||KINDS.other[1]}"></span><span class="rname">${esc(p.label||'Untitled pin')}${p.note?`<br><span class="rsize">${esc(p.note.slice(0,80))}</span>`:''}</span><span class="rsize">${esc([KINDS[p.kind]?.[0]||'Other',fromMe(p.lng,p.lat)].filter(Boolean).join(' · '))}</span></div>`).join('')
-  ||'<div class="rnone">No pins yet. Use “+ Add pin” and click the map.</div>');
+ $('#pinsList').innerHTML=meRow+(list.map(p=>`<div class="rrow" data-id="${esc(p.id)}"><span class="pdot" style="background:${KINDS[p.kind]?.[1]||KINDS.other[1]}"></span><span class="rname">${esc(p.label||'Untitled pin')}${p.note?`<br><span class="rsize">${esc(p.note.slice(0,80))}</span>`:''}</span><span class="rsize">${fromMe(p.lng,p.lat)?arrowTo(p.lng,p.lat):''}${esc([KINDS[p.kind]?.[0]||'Other',fromMe(p.lng,p.lat)].filter(Boolean).join(' · '))}</span></div>`).join('')
+  ||`<div class="rnone">No pins yet. Use “+ Add pin” and ${tap} the map.</div>`);
+ paintArrows();
  const mr=$('#pinsList .merow');if(mr)mr.onclick=goToMe;
  $('#pinsList').querySelectorAll('.rrow[data-id]').forEach(r=>r.onclick=()=>{
   const p=pins.find(x=>x.id===r.dataset.id);if(!p)return;
-  userMoved=true;map.flyTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),14)});
+  userMoved=true;unfollow();map.flyTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),14)});
   map.once('moveend',()=>editPin(p));
  });
 }
-function onMapClick(e){
+let tappedAt=0;   // when a touch tap was last handled directly (see bindCoordEvents)
+function onMapClick(e,direct){
+ if(!direct&&TOUCH&&Date.now()-tappedAt<800)return;   // iOS's late click for a tap already handled
  if(measuring){addMeasurePoint([e.lngLat.lng,e.lngLat.lat]);return}
  if(!placing)return;
  const mode=placing;setPlacing(false);
@@ -341,6 +422,48 @@ function onMapClick(e){
 $('#addPinBtn').onclick=()=>{if(!map){openRegions(true);return}$('#pinsPanel').hidden=true;setPlacing(placing==='pin'?false:'pin')};
 $('#pinsBtn').onclick=()=>{if(!map)return;if(placing==='pin'){setPlacing(false);return}const open=$('#pinsPanel').hidden;$('#pinsPanel').hidden=!open;$('#regions').hidden=true;if(open)renderPinList()};
 $('#pinsClose').onclick=()=>{$('#pinsPanel').hidden=true};
+
+// ---------------- sharing pins as GPX ----------------
+// On the phone, Share opens the share sheet (AirDrop, Messages, Files) and a .gpx file sent to the phone opens here.
+// On a computer it's a file to save. Import adds a file's waypoints as pins, skipping ones already here.
+const PHONE_SHARE=!!window.webkit?.messageHandlers?.shareFile;
+const SHARE='Share';   // on a computer, Share saves a .gpx file to send on
+function shareGPX(list,title){
+ if(!list.length){toast('No pins to share yet.');return}
+ const name=(title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').trim().slice(0,60)||'Stillhere pins')+'.gpx';
+ const text=toGPX(list,KINDS,title);
+ if(PHONE_SHARE){window.webkit.messageHandlers.shareFile.postMessage({name,text});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/gpx+xml'}));a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('#pinsShare').onclick=()=>shareGPX(pins.filter(p=>!p._new),'Stillhere pins');
+$('#pinsImport').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#gpxFile').click()}};   // it's a label, so a tap or click opens the picker by itself
+$('#gpxFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importGPX(await f.text())};
+async function importGPX(text){
+ let got;
+ try{got=fromGPX(text,KINDS)}catch(e){toast(e.message||'That file isn’t GPX.');return}
+ if(!got.length){toast('No waypoints in that file. Stillhere imports waypoints, not tracks or routes.');return}
+ await loadPins();
+ const ids=new Set(pins.map(p=>p.id));
+ const same=(a,b)=>Math.abs(a.lat-b.lat)<2e-5&&Math.abs(a.lng-b.lng)<2e-5&&(a.label||'')===(b.label||'');
+ const added=[];
+ for(const g of got){
+  if((g.id&&ids.has(g.id))||pins.some(p=>same(p,g)))continue;
+  const p={...g,id:g.id||newId()};ids.add(p.id);added.push(p);
+ }
+ const skipped=got.length-added.length;
+ if(!added.length){toast(skipped===1?'That pin is already here.':skipped===2?'Both pins are already here.':`All ${skipped} pins are already here.`);return}
+ pins.push(...added);refreshPins();savePins();renderPinList();
+ const n=x=>x===1?'1 pin':`${x} pins`;
+ toast(`Added ${n(added.length)}${skipped?` (${n(skipped)} already here)`:''}.`,()=>{pins=pins.filter(p=>!added.includes(p));refreshPins();savePins();renderPinList()});
+ if(map){
+  userMoved=true;unfollow();
+  if(added.length===1)map.flyTo({center:[added[0].lng,added[0].lat],zoom:Math.max(map.getZoom(),14)});
+  else map.fitBounds([[Math.min(...added.map(p=>p.lng)),Math.min(...added.map(p=>p.lat))],[Math.max(...added.map(p=>p.lng)),Math.max(...added.map(p=>p.lat))]],{padding:{top:90,bottom:90,left:50,right:110},maxZoom:15});
+ }
+}
+// The iPhone app hands over a .gpx file opened from AirDrop, Messages or Files.
+window.stillhereImportGPX=async text=>{showView('map');await load();if(map)await mapReady;importGPX(text)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)setPlacing(false)});
 
 // ---------------- coordinates: live readout, right-click a spot to copy it ----------------
@@ -363,11 +486,31 @@ readout.onclick=()=>{
 };
 const readoutControl={onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl';d.appendChild(readout);return d},onRemove(){}};
 function bindCoordEvents(){
- map.on('mousemove',e=>{readoutAt=e.lngLat;paintReadout();if(measuring){mHover=[e.lngLat.lng,e.lngLat.lat];paintMeasure()}});
+ // The readout and the measuring line follow the cursor. Touch screens have no cursor (the readout shows the map center),
+ // and iOS sends a mouse move before each tap's click: if the page changes then, it takes the tap for a hover and
+ // drops the click, which broke Measure on the phone.
+ map.on('mousemove',e=>{if(TOUCH)return;readoutAt=e.lngLat;paintReadout();if(measuring){mHover=[e.lngLat.lng,e.lngLat.lat];paintMeasure()}});
  map.getCanvas().addEventListener('mouseleave',()=>{readoutAt=null;paintReadout();if(measuring){mHover=null;paintMeasure()}});
  map.on('move',()=>{if(!readoutAt)paintReadout()});
  map.on('contextmenu',e=>{if(!measuring&&!placing)openSpotMenu(e.lngLat)});
- map.on('dblclick',e=>{if(measuring){e.preventDefault();endMeasure()}});
+ // Touch screens have no right-click: press and hold a spot for the same menu.
+ let hold=null;
+ const unhold=()=>{clearTimeout(hold?.t);hold=null};
+ map.on('touchstart',e=>{unhold();if(e.points.length!==1||measuring||placing)return;
+  const at=e.point,ll=e.lngLat;hold={at,t:setTimeout(()=>{hold=null;openSpotMenu(ll)},550)}});
+ map.on('touchmove',e=>{if(hold&&(e.points.length!==1||Math.hypot(e.point.x-hold.at.x,e.point.y-hold.at.y)>8))unhold()});
+ map.on('touchend',unhold);map.on('touchcancel',unhold);map.on('movestart',e=>{if(e.originalEvent)unhold()});
+ // While measuring or placing, a tap counts as soon as the finger lifts. iOS only sometimes turns a tap into a click
+ // (it drops it when anything on the page changed since the last tap), so measure points went missing on the phone.
+ let tap=null;
+ map.on('touchstart',e=>{tap=e.points.length===1&&(measuring||placing)?{at:e.point,t:Date.now()}:null});
+ map.on('touchmove',e=>{if(tap&&(e.points.length!==1||Math.hypot(e.point.x-tap.at.x,e.point.y-tap.at.y)>8))tap=null});
+ map.on('touchend',()=>{
+  const t=tap;tap=null;
+  if(!t||Date.now()-t.t>500||!(measuring||placing))return;
+  tappedAt=Date.now();onMapClick({lngLat:map.unproject(t.at)},true);
+ });
+ map.on('dblclick',e=>{if(measuring&&!TOUCH){e.preventDefault();endMeasure()}});
  paintReadout();
 }
 function openSpotMenu(ll){
@@ -375,11 +518,11 @@ function openSpotMenu(ll){
  const box=document.createElement('div');box.className='spotmenu';
  box.innerHTML='<div class="h">Copy this spot</div>'+Object.entries(FORMATS).map(([k,[,name]])=>
   `<button type="button" data-copy="${k}"><span class="v">${esc(fmtCoord(ll.lat,ll.lng,k))}</span><span class="n">${esc(name)}</span></button>`).join('')+
-  '<div class="sep"></div><button type="button" data-a="measure">Measure from here</button><button type="button" data-a="pin">Add pin here</button><button type="button" data-a="me">Set as my location</button>';
+  '<div class="sep"></div><button type="button" data-a="measure">Measure from here</button><button type="button" data-a="pin">Add pin here</button>'+(GPS?'':'<button type="button" data-a="me">Set as my location</button>');
  popup=new maplibregl.Popup({closeButton:false,maxWidth:'320px',offset:6}).setLngLat(ll).setDOMContent(box).addTo(map);
  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{popup.remove();copyText(fmtCoord(ll.lat,ll.lng,b.dataset.copy))});
  box.querySelector('[data-a=measure]').onclick=()=>{popup.remove();startMeasure([ll.lng,ll.lat])};
- box.querySelector('[data-a=me]').onclick=()=>{popup.remove();setMeAt(ll.lng,ll.lat)};
+ if(!GPS)box.querySelector('[data-a=me]').onclick=()=>{popup.remove();setMeAt(ll.lng,ll.lat)};
  box.querySelector('[data-a=pin]').onclick=()=>{
   popup.remove();
   const p={id:newId(),lng:+ll.lng.toFixed(6),lat:+ll.lat.toFixed(6),label:'',kind:'other',note:'',_new:true};
@@ -417,11 +560,14 @@ function paintMeasure(){
  const line=mLine();let total=0;
  for(let i=1;i<line.length;i++)total+=geo.distance(line[i-1],line[i]);
  let txt;
- if(line.length<2)txt=mPts.length?'Click the next point':'Click the map where you want to start';
+ if(line.length<2)txt=mPts.length?`${TAP} the next point`:`${TAP} the map where you want to start`;
  else{
   const br=geo.bearing(line[line.length-2],line[line.length-1]);
-  txt=`<b>${geo.fmtDistance(total)}</b><span class="dot">·</span>${line.length>2?'last leg ':''}${String(Math.round(br)%360).padStart(3,'0')}° ${geo.compass(br)}`+
-   ` <span class="tn" title="Bearings are from true north. A compass points to magnetic north, which differs by up to about 15° across the US; check the declination for your area.">true</span>`;
+  const deg=b=>String((Math.round(b)%360+360)%360).padStart(3,'0')+'°';
+  txt=`<b>${geo.fmtDistance(total)}</b><span class="dot">·</span>${line.length>2?'last leg ':''}${deg(br)} ${geo.compass(br)}`+
+   // The phone knows the magnetic declination here, so it gives the compass bearing too; elsewhere, a reminder.
+   (decl!=null?` true<span class="dot">·</span>${deg(br-decl)} magnetic`
+   :` <span class="tn" title="Bearings are from true north. A compass points to magnetic north, which differs by up to about 15° across the US; check the declination for your area.">true</span>`);
  }
  const btns=measuring
   ?`<button type="button" data-a="undo" ${mPts.length?'':'disabled'}>Undo point</button><button type="button" data-a="done" class="pri">Done</button>`
@@ -483,9 +629,9 @@ let nearNote='';
 function renderResults(items,q){
  sItems=items;sOn=items.length?0:-1;
  if(!q){sList.hidden=true;return}
- sList.innerHTML=nearNote+(items.length?items.map((r,i)=>`<button role="option" data-i="${i}" class="${i===sOn?'on':''}">${esc(r.name)}<span class="sub">${esc(r.sub)}</span></button>`).join('')
+ sList.innerHTML=nearNote+(items.length?items.map((r,i)=>`<button role="option" data-i="${i}" class="${i===sOn?'on':''}">${esc(r.name)}<span class="sub">${r.coords?'':arrowTo(r.lng,r.lat)}${esc(r.sub)}</span></button>`).join('')
   :`<div class="none">${map?'No matches in your downloaded states. Street addresses aren’t searchable; try the street or town name.':'Download a state to search the map.'}</div>`);
- sList.hidden=false;
+ sList.hidden=false;paintArrows();
  sList.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(sItems[+b.dataset.i])});
 }
 async function runSearch(){
@@ -508,8 +654,10 @@ async function runSearch(){
    if(!nq){renderResults([],'');return}   // just "near me" so far: nothing to search yet
    const from=me||{lng:ctr.lng,lat:ctr.lat};
    url=`/api/search?q=${encodeURIComponent(nq)}&lon=${from.lng.toFixed(5)}&lat=${from.lat.toFixed(5)}&near=1`;
-   nearNote=me?`<div class="nearnote">Closest to your location</div>`
-    :`<div class="nearnote">No location set, so this is near the map center. ${meChipHidden?'To set one, right-click your spot on the map and choose “Set as my location”.':'Use “Set location” at the top right of the map.'}</div>`;
+   nearNote=me?`<div class="nearnote">Closest to your location${GPS&&gps!=='on'&&me.at?` (last GPS fix, ${ago(me.at)})`:''}</div>`
+    :GPS?`<div class="nearnote">${gps==='denied'?'Location is off for Stillhere, so this is near the map center. Turn it on in Settings, Privacy &amp; Security, Location Services.'
+     :'Waiting for a GPS fix, so this is near the map center. Outdoors with a clear sky it comes faster.'}</div>`
+    :`<div class="nearnote">No location set, so this is near the map center. ${meChipHidden?`To set one, ${RCLICK} your spot on the map and choose “Set as my location”.`:'Use “Set location” at the top right of the map.'}</div>`;
   }
   const r=await fetch(url).then(r=>r.json()).catch(()=>({results:[]}));
   if(seq!==sSeq)return;   // a newer keystroke already ran
@@ -519,14 +667,15 @@ async function runSearch(){
 }
 function pick(r){
  if(!r||!map)return;
- sList.hidden=true;sBox.blur();userMoved=true;
+ sList.hidden=true;sBox.blur();userMoved=true;unfollow();
  map.flyTo({center:[r.lng,r.lat],zoom:Math.max(map.getZoom(),r.zoom),essential:true});
  sMarker?.remove();popup?.remove();
  const el=document.createElement('div');el.className='searchdot';
  sMarker=new maplibregl.Marker({element:el}).setLngLat([r.lng,r.lat]).addTo(map);
  const box=document.createElement('div');box.className='spop';
- box.innerHTML=`<b>${esc(r.coords?(r.title||'Coordinates'):r.name)}</b>${r.coords?'':`<span class="sub">${esc(r.sub)}</span>`}<div class="ll">${esc(fmtCoord(r.lat,r.lng))}</div><button type="button" data-a="pin">Save as pin</button><button type="button" data-a="clear">Clear</button>`;
- popup=new maplibregl.Popup({offset:14,maxWidth:'260px',closeOnClick:false}).setLngLat([r.lng,r.lat]).setDOMContent(box).addTo(map);
+ const dir=GPS&&me?`<div class="dir">${arrowTo(r.lng,r.lat)}<span class="dto" data-lng="${r.lng}" data-lat="${r.lat}">${esc(fromMe(r.lng,r.lat))}</span></div>`:'';
+ box.innerHTML=`<b>${esc(r.coords?(r.title||'Coordinates'):r.name)}</b>${r.coords?'':`<span class="sub">${esc(r.sub)}</span>`}${dir}<div class="ll">${esc(fmtCoord(r.lat,r.lng))}</div><button type="button" data-a="pin">Save as pin</button><button type="button" data-a="clear">Clear</button>`;
+ popup=new maplibregl.Popup({offset:14,maxWidth:'260px',closeOnClick:false}).setLngLat([r.lng,r.lat]).setDOMContent(box).addTo(map);paintArrows();
  box.querySelector('[data-a=clear]').onclick=()=>{popup.remove();sMarker?.remove();sMarker=null};
  box.querySelector('[data-a=pin]').onclick=()=>{
   popup.remove();sMarker?.remove();sMarker=null;
@@ -538,7 +687,7 @@ function pick(r){
 const CHIPS=[['Hospitals','hospitals near me'],['Pharmacies','pharmacies near me'],['Gas','gas stations near me'],['Groceries','supermarkets near me'],
  ['Police','police near me'],['Fire stations','fire stations near me'],['Campgrounds','campgrounds near me'],['Hardware','hardware near me']];
 $('#mapChips').innerHTML=CHIPS.map(([n,q])=>`<button type="button" data-q="${esc(q)}">${esc(n)}</button>`).join('');
-$('#mapChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{sBox.value=b.dataset.q;sBox.focus();clearTimeout(sTimer);runSearch()});
+$('#mapChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{sBox.value=b.dataset.q;if(!TOUCH)sBox.focus();clearTimeout(sTimer);runSearch()});
 sBox.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(runSearch,140)});
 sBox.addEventListener('focus',()=>{if(sBox.value.trim())runSearch()});
 sBox.addEventListener('blur',()=>setTimeout(()=>{sList.hidden=true},120));
@@ -559,7 +708,7 @@ async function focusPlace(p){
  await loadPins();userMoved=true;
  // The tab has just been shown, so the map is resizing, and a resize cancels a fly animation. Let it settle, then jump.
  await new Promise(r=>setTimeout(r,80));
- map.resize();map.jumpTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),p.kind==='me'?13:14)});
+ unfollow();map.resize();map.jumpTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),p.kind==='me'?13:14)});
  if(p.kind==='me'){map.flyTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),13),essential:true});map.once('moveend',openMe);return}
  const pin=p.kind==='pin'&&pins.find(x=>x.id===p.pin);
  if(pin){map.flyTo({center:[pin.lng,pin.lat],zoom:Math.max(map.getZoom(),14),essential:true});map.once('moveend',()=>editPin(pin));return}

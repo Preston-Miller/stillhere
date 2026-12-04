@@ -16,29 +16,40 @@ enum Shared {
         #else
         let canRun = true
         #endif
+        // apps/desktop/MAPS_URL, copied into the bundle: where state maps download from (same bucket as the desktop).
+        let maps = (try? String(contentsOf: Bundle.main.url(forResource: "MAPS_URL", withExtension: nil)!, encoding: .utf8)) ?? ""
         return AIService(libraryRoot: library, database: library.appendingPathComponent("library.sqlite"),
-                         models: support.appendingPathComponent("models", isDirectory: true), canRun: canRun)
+                         models: support.appendingPathComponent("models", isDirectory: true), data: support,
+                         mapsSource: maps, canRun: canRun)
     }()
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         _ = Shared.ai
+        Voice.shared.prefetch()   // the speech model, so voice input works offline later
         return true
     }
 
-    /// iOS woke the app because model downloads finished while it was in the background.
+    /// iOS woke the app because model or map downloads finished while it was in the background.
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
-        Shared.ai.store.backgroundCompletion = completionHandler
+        if identifier == MapStore.sessionID { Shared.ai.maps.backgroundCompletion = completionHandler }
+        else { Shared.ai.store.backgroundCompletion = completionHandler }
     }
 }
 
 @main
 struct StillhereApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
             WebView().ignoresSafeArea(.container, edges: .bottom)
+                .onOpenURL { PinFiles.shared.open($0) }   // a .gpx sent to the phone
+        }
+        .onChange(of: phase, initial: true) { _, now in
+            // GPS only while the app is on screen.
+            if now == .active { Location.shared.start() } else if now == .background { Location.shared.stop() }
         }
     }
 }
@@ -53,6 +64,12 @@ struct WebView: UIViewRepresentable {
         // No page zoom: iOS otherwise zooms in on focus for text boxes under 16px (the ask box is 15px).
         let noZoom = "document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')"
         config.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // The shared UI words things for the device ("saved on this phone", "Tap") and uses the GPS for My location
+        // instead of "Set location" (Location.swift); the desktop apps leave both unset.
+        let device = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "phone"
+        config.userContentController.addUserScript(WKUserScript(source: "window.stillhereDevice='\(device)';window.stillhereHasGPS=true;window.stillhereVoiceIn=\(Voice.canListen)", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.add(PinFiles.shared, name: "shareFile")   // Share pins: the share sheet
+        config.userContentController.add(Voice.shared, name: "voice")   // talk to it, hear answers
         #if DEBUG
         ConsoleBridge.install(on: config)
         #endif
@@ -70,6 +87,9 @@ struct WebView: UIViewRepresentable {
         #if DEBUG
         view.isInspectable = true   // Safari > Develop > Simulator, for debugging the page
         #endif
+        Location.shared.web = view
+        PinFiles.shared.web = view
+        Voice.shared.web = view
         view.load(URLRequest(url: SchemeHandler.start))
         return view
     }

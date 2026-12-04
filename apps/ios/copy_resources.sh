@@ -8,3 +8,4 @@ mkdir -p "$DEST/web" "$DEST/library"
 rsync -a --delete --exclude '.DS_Store' "$REPO/packages/ui/" "$DEST/web/"
 rsync -a --delete --exclude '.DS_Store' "$REPO/packages/library/Final_Sources" "$DEST/library/"
 cp "$REPO/packages/library/library.sqlite" "$DEST/library/library.sqlite"
+cp "$REPO/apps/desktop/MAPS_URL" "$DEST/MAPS_URL"   # where state maps download from

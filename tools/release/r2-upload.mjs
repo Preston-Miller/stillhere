@@ -6,6 +6,11 @@
 //       then catalog.json last, so the catalog never lists a file that isn't there yet.
 //       Files already uploaded with the same checksum are skipped, so it's safe to re-run after a failure.
 //
+//   node --env-file=tools/release/r2.env tools/release/r2-upload.mjs models <folder> <name>/<revision> [--dry-run]
+//       Every file in <folder> to the maps bucket (public) under models/<name>/<revision>/, for the iPhone app's
+//       first-run download (apps/ios/StillhereAI/Sources/StillhereAI/ModelStore.swift). A revision's files never
+//       change, so they're cached for a year; a new model version gets a new revision folder.
+//
 //   node --env-file=tools/release/r2.env tools/release/r2-upload.mjs file <local path> <key>
 //       One file to the releases bucket (private), e.g. the installer: releases/Stillhere-0.1.0.dmg
 //
@@ -18,7 +23,7 @@
 //
 // Uses the AWS SDK already installed in web/node_modules (R2 speaks the S3 API).
 import { createHash } from "node:crypto";
-import { createReadStream, statSync, readFileSync, openSync, readSync, closeSync } from "node:fs";
+import { createReadStream, statSync, readFileSync, readdirSync, openSync, readSync, closeSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,7 +145,24 @@ async function file([path, key]) {
   await upload(s3(), env("R2_BUCKET"), key, path, sha256(path), { cache: "private, no-store" });
 }
 
+async function models(args) {
+  const dry = args.includes("--dry-run"), [dir, prefix] = args.filter((a) => a !== "--dry-run");
+  if (!dir || !prefix || !/^[\w.-]+\/[0-9a-f]{7,40}$/.test(prefix)) {
+    console.error("usage: r2-upload.mjs models <folder> <name>/<revision> [--dry-run]"); process.exit(1);
+  }
+  const bucket = env("R2_MAPS_BUCKET"), client = s3();
+  const names = readdirSync(dir).filter((n) => !n.startsWith(".") && statSync(join(dir, n)).isFile()).sort();
+  let sent = 0;
+  console.log(`${names.length} files → ${bucket}/models/${prefix}/${dry ? " (dry run)" : ""}`);
+  for (const n of names) {
+    const path = join(dir, n);
+    sent += await upload(client, bucket, `models/${prefix}/${n}`, path, sha256(path), { cache: "public, max-age=31536000, immutable", dry });
+  }
+  console.log(`${dry ? "Would send" : "Sent"} ${gb(sent)}.`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "maps") await maps(rest);
+else if (cmd === "models") await models(rest);
 else if (cmd === "file") await file(rest);
-else { console.error("usage: r2-upload.mjs maps [--only UT,CA] [--dry-run] | file <path> <key>"); process.exit(1); }
+else { console.error("usage: r2-upload.mjs maps [--only UT,CA] [--dry-run] | models <folder> <name>/<revision> [--dry-run] | file <path> <key>"); process.exit(1); }

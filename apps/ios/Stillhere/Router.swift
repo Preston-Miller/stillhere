@@ -1,8 +1,8 @@
 // The phone's stand-in for apps/desktop/server/server.py: answers the same /api/* requests the shared UI
 // (packages/ui) makes. The AI (health, setup, chat, library) lives in the StillhereAI package.
 //
-// Done: chats, pins, location (files in Application Support, same formats as the desktop app), AI chat, Sources.
-// Stubbed until maps land: maps, place search. Not on the phone: videos, adding your own documents.
+// Done: chats, pins, location (files in Application Support, same formats as the desktop app), AI chat, Sources,
+// offline maps (tiles, place search, state downloads). Not on the phone: videos, adding your own documents.
 
 import Foundation
 import StillhereAI
@@ -56,6 +56,8 @@ final class Router {
     private let pins: URL
     private let me: URL
     private let chatID = try! NSRegularExpression(pattern: "^[a-z0-9-]{8,64}$")
+    private let tilePath = try! NSRegularExpression(pattern: #"^/tiles/(\d{1,2})/(\d+)/(\d+)\.mvt$"#)
+    private let statePath = try! NSRegularExpression(pattern: #"^/api/maps/([A-Za-z]{2})(/install)?$"#)
 
     init(dataFolder: URL, ai: AIService) {
         data = dataFolder
@@ -108,16 +110,36 @@ final class Router {
         case ("POST", "/api/library"):
             return .json(400, ["error": "Adding your own documents isn't on the phone yet."])
         case ("GET", "/api/maps"):
-            return .json(200, ["installed": [], "jobs": [:], "source": "",
-                               "catalog_error": "Offline maps aren't in the phone app yet."])
+            let maps = ai.maps
+            var out: [String: Any] = ["installed": maps.installed(), "jobs": maps.jobsJSON(), "source": maps.source]
+            do { out["catalog"] = try maps.catalog() } catch {
+                out["catalog_error"] = "Could not reach the map download server. Connect to the internet to add states."
+            }
+            return .json(200, out)
         case ("GET", "/api/search"):
-            return .json(200, ["results": []])
+            let num = { (k: String) in r.query[k].flatMap(Double.init) }
+            return .json(200, ["results": ai.maps.search(String((r.query["q"] ?? "").prefix(100)), lon: num("lon"), lat: num("lat"),
+                                                         near: r.query["near"] == "1")])
         case ("GET", "/api/videos"):
             return .json(200, [])
         default:
             break
         }
         if r.path.hasPrefix("/api/chats/") { return chat(r) }
+        if r.method == "GET", let g = groups(tilePath, r.path) {
+            // Map tiles, unzipped here: WebKit doesn't honor Content-Encoding on a custom-scheme reply.
+            guard let z = Int(g[0]), let x = Int(g[1]), let y = Int(g[2]), let t = ai.maps.tile(z, x, y) else {
+                return .raw(204, Data(), "application/x-protobuf")
+            }
+            return .raw(200, t, "application/x-protobuf")
+        }
+        if let g = groups(statePath, r.path) {
+            switch (r.method, g[1].isEmpty) {
+            case ("POST", false): ai.maps.install(g[0]); return .json(202, ["ok": true])
+            case ("DELETE", true): ai.maps.remove(g[0]); return .json(200, ["ok": true])
+            default: break
+            }
+        }
         return .json(404, ["error": "not found"])
     }
 
@@ -165,6 +187,12 @@ final class Router {
     // MARK: Helpers
 
     private func save(_ d: Data, to url: URL) { try? d.write(to: url, options: .atomic) }
+
+    /// The capture groups of a whole-path match ("" for a group that didn't take part), or nil.
+    private func groups(_ re: NSRegularExpression, _ s: String) -> [String]? {
+        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        return (1..<m.numberOfRanges).map { Range(m.range(at: $0), in: s).map { String(s[$0]) } ?? "" }
+    }
 
     static func line(_ obj: Any) -> Data {
         var d = (try? JSONSerialization.data(withJSONObject: obj)) ?? Data("{}".utf8)

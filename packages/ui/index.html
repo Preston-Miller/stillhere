@@ -126,6 +126,13 @@ button{font:inherit;cursor:pointer}
 .libbtn svg{width:14px;height:14px}
 .libbtn:hover{color:var(--ink);border-color:var(--muted)}
 .libbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.micbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted);padding:0}
+.micbtn svg{width:19px;height:19px}
+.micbtn.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:micpulse 1.4s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 7px rgba(192,57,43,.18)}}
+.voicenote{font-size:13px;color:var(--muted);text-align:center;padding:6px 8px 0}
+.readbtn{background:none;border:none;padding:0;margin-left:8px;color:var(--accent);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.readbtn svg{width:15px;height:15px}
 .relib{background:none;border:none;padding:0;margin-left:6px;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
 .msg.nolib .answer .grp.model::before{content:"Library off — the AI’s own knowledge"}
 .fineprint{text-align:center;font-size:12px;color:var(--muted);padding-top:8px}
@@ -256,6 +263,13 @@ button{font:inherit;cursor:pointer}
 .mresults button.on,.mresults button:hover{background:var(--bg)}
 .mresults .sub{display:block;font-size:12px;color:var(--muted)}
 .mresults .none{padding:10px;color:var(--muted);font-size:13px}
+/* Compass (phone): arrows toward places, turned by map.js as the phone turns; the follow-my-location button. */
+.arw{display:inline-block;width:1em;margin-right:4px;text-align:center;font-weight:700;color:#2f6fd0;transition:transform .2s linear;visibility:hidden}
+.spop .dir{margin:4px 0 2px;font-size:15px;font-weight:600}
+.spop .dir .arw{font-size:18px}
+.locbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.locbtn[data-mode=me] svg,.locbtn[data-mode=heading] svg{fill:#2f6fd0;stroke:#2f6fd0}
+.locbtn[data-mode=heading]{background:rgba(47,111,208,.14)!important}
 .searchdot{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px var(--accent),0 2px 6px rgba(0,0,0,.3)}
 .spop{color:#1a1a1a}.spop b{display:block}.spop .sub{color:#666;font-size:12px}.spop .ll{font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:4px 0 8px;color:#333}
 .spop button{font:inherit;font-size:13px;padding:5px 10px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;margin-right:4px}
@@ -272,6 +286,8 @@ button{font:inherit;cursor:pointer}
 .maprail .badge{position:absolute;top:5px;right:9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font:600 10.5px/17px var(--font);font-style:normal}
 .maprail .badge[hidden]{display:none}
 .radd{padding:0 14px 12px}.radd .send{width:100%}
+.rio{display:flex;gap:8px;padding:0 14px 12px;margin-top:-4px}.rio .ghost{flex:1;min-height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.rio input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .mchips{position:absolute;top:66px;left:12px;z-index:2;width:min(460px,calc(100% - 100px));display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
 .mchips::-webkit-scrollbar{display:none}
 .mchips[hidden]{display:none}
@@ -308,6 +324,7 @@ button{font:inherit;cursor:pointer}
 .pinform button{font:inherit;border-radius:6px;padding:4px 10px;border:1px solid #d6d4cc;background:#fff;cursor:pointer}
 .pinform .save{background:#2f6f4f;color:#fff;border-color:#2f6f4f}
 .pinform .del{color:#b3261e}
+.pinform .row .shr{margin-left:auto}
 .pdot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
 /* "Set your location" notice: top right, beside the zoom buttons, only while no location is set */
 .menote{position:absolute;top:112px;left:12px;z-index:2;width:min(290px,calc(100% - 100px));display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:start;
@@ -351,6 +368,8 @@ button{font:inherit;cursor:pointer}
 .coverhint{top:66px}
 .coverhint,.maptoast,.measurebar{font-size:15px}
 .coverhint button,.maptoast button,.measurebar button{padding:8px 14px;min-height:38px}
+/* Phone width: the distance and bearing wrap onto two lines instead of being cut off. */
+@media (max-width:520px){.measurebar{width:calc(100% - 24px)}.measurebar .mt{white-space:normal;flex:1;line-height:1.3}}
 .coordread{font-size:14px;padding:7px 10px}
 .coordread .k{font-size:11px}
 #mapView .maplibregl-ctrl-group button{width:40px;height:40px}
@@ -386,6 +405,8 @@ button{font:inherit;cursor:pointer}
  .app,.app.reading{grid-template-columns:1fr}
  .reader{position:fixed;inset:0;z-index:5}
 }
+/* Press and hold on the map opens the spot menu; don't let iOS show its own callout or select text. */
+.touch .maplibregl-canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -400,7 +421,7 @@ button{font:inherit;cursor:pointer}
  <button class="navitem" data-view="chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H9l-4 3v-3H4A1.5 1.5 0 0 1 2.5 13V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Chat</button>
  <button class="navitem" data-view="map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5l5-2 5 2 5-2v12l-5 2-5-2-5 2z M7.5 3v12 M12.5 5v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Map</button>
  <button class="navitem" data-view="library"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5c2.5-1 5-1 7 .5 2-1.5 4.5-1.5 7-.5v11c-2.5-1-5-1-7 .5-2-1.5-4.5-1.5-7-.5z M10 5v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Sources</button>
- <div class="side-label">Chats <span class="hint">saved on this computer</span></div>
+ <div class="side-label">Chats <span class="hint">saved on this <span data-w="device">computer</span></span></div>
  <div class="hlist" id="historyList"></div>
  <div class="side-foot status" id="statusBtn" role="button" tabindex="0" title="Change the AI model"><span class="dot" id="dot"></span><span id="statusText">checking…</span></div>
 </aside>
@@ -416,7 +437,7 @@ button{font:inherit;cursor:pointer}
   <div class="messages" id="messages">
    <div class="empty" id="empty">
     <h2>What do you need to know?</h2>
-    <div>Answers come from your offline library. Click a numbered source to see the page it came from. Anything the AI adds from its own training is marked separately.</div>
+    <div>Answers come from your offline library. <span data-w="Tap">Click</span> a numbered source to see the page it came from. Anything the AI adds from its own training is marked separately.</div>
     <div class="suggest">
      <button>Where should I put a generator?</button>
      <button>How do I purify cloudy water?</button>
@@ -428,9 +449,11 @@ button{font:inherit;cursor:pointer}
   <div class="composer-wrap">
    <form class="composer" id="form">
     <textarea id="input" rows="1" placeholder="Ask a question…" autofocus></textarea>
+    <button class="micbtn" id="mic" type="button" hidden title="Ask out loud" aria-label="Ask out loud"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="libbtn" id="lib" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Library</span></button>
     <button class="send" id="send" type="submit" aria-label="Send"></button>
    </form>
+   <div class="voicenote" id="voiceNote" role="status" hidden></div>
    <div class="fineprint">It can make mistakes. Check the sources, especially for anything medical.</div>
   </div>
  </section>
@@ -441,7 +464,7 @@ button{font:inherit;cursor:pointer}
   <div class="pane" id="sourcesPane">
    <div class="sources" id="sources"><span class="nosrc">Sources for the selected answer appear here.</span></div>
    <details class="excerpt" id="excerpt" hidden><summary>Matched passage</summary><div id="excerptText"></div></details>
-   <div class="view" id="view"><div class="placeholder">Click a source number in an answer to open the page here.</div></div>
+   <div class="view" id="view"><div class="placeholder"><span data-w="Tap">Click</span> a source number in an answer to open the page here.</div></div>
   </div>
  </section>
 </div>
@@ -468,11 +491,12 @@ button{font:inherit;cursor:pointer}
     <p>So searches like “hospitals near me” start from where you are.</p>
     <div class="acts"><button type="button" id="meBtn">Set location</button></div>
    </div>
-   <div class="maphint" id="pinHint" hidden>Click the map to place the pin · Esc to cancel</div>
+   <div class="maphint" id="pinHint" hidden></div>
    <div class="regions" id="pinsPanel" hidden>
     <div class="rhead"><b>Pins</b><span class="spacer"></span><button class="ghost" id="pinsClose" aria-label="Close">×</button></div>
-    <div class="rnote">Saved on this computer. Click a pin to go to it; drag a pin on the map to move it. You can also right-click any spot to pin it.</div>
+    <div class="rnote">Saved on this <span data-w="device">computer</span>. <span data-w="Tap">Click</span> a pin to go to it; drag a pin on the map to move it. You can also <span data-w="rclick">right-click</span> any spot to pin it.</div>
     <div class="radd"><button type="button" class="send" id="addPinBtn">+ Add pin</button></div>
+    <div class="rio"><button type="button" class="ghost" id="pinsShare">Share pins</button><label class="ghost" id="pinsImport" role="button" tabindex="0">Get pins<input type="file" id="gpxFile" accept=".gpx,application/gpx+xml"></label></div>
     <div class="rlist" id="pinsList"></div>
    </div>
    <div class="placeholder" id="mapEmpty" hidden><div><b>No maps downloaded yet.</b><br>Pick the states you want available offline.<br><br><button class="send" id="mapEmptyBtn">Choose states</button></div></div>
@@ -524,6 +548,13 @@ button{font:inherit;cursor:pointer}
 </div>
 <script>
 const $=s=>document.querySelector(s);
+// Device words: the iPhone app sets window.stillhereDevice ("phone" or "iPad") before the page loads; the desktop
+// apps leave it unset. Touch screens tap and press-and-hold where a mouse clicks and right-clicks.
+const DEVICE=window.stillhereDevice||'computer',TOUCH=matchMedia('(pointer: coarse)').matches;
+const TAP=TOUCH?'Tap':'Click',tap=TAP.toLowerCase(),RCLICK=TOUCH?'press and hold':'right-click';
+Object.assign(window,{DEVICE,TOUCH,TAP,tap,RCLICK});   // map.js (a module) reads these too
+document.documentElement.classList.toggle('touch',TOUCH);
+addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-w]').forEach(e=>e.textContent={device:DEVICE,Tap:TAP,tap,rclick:RCLICK}[e.dataset.w]));
 // The app's own confirm dialog, used instead of the browser's (which shows "localhost says…").
 // appConfirm({title,message,ok,danger}) resolves true or false.
 window.appConfirm=({title='Are you sure?',message='',ok='OK',danger=true}={})=>new Promise(resolve=>{
@@ -712,6 +743,10 @@ function paintTurn(turn){
  turn.el.querySelector('.answer').innerHTML=turn.text?render(turn):(turn.stopped?'':'');
  const st=turn.stats||{};
  turn.el.querySelector('.meta').textContent=[turn.stopped?'Stopped.':'',turn.truncated?'Answer hit the length limit and may be cut off.':'',st.seconds?`${st.seconds}s${turn.fast?' · fast answer':''}${turn.nolib?' · library off':''}`:''].filter(Boolean).join(' ');
+ if(VOICE_OUT&&turn.done&&turn.text){
+  const b=document.createElement('button');b.type='button';b.className='readbtn';b.onclick=e=>{e.stopPropagation();speakingTurn===turn?hush():speakOut(speakable(turn.text),false,turn)};
+  turn.el.querySelector('.meta').append(b);paintReadBtn(turn);
+ }
  // A library-off answer can be asked again once with the library, without switching the chat's setting.
  if(turn.nolib&&turn.done&&turn.q){
   const b=document.createElement('button');b.type='button';b.className='relib';b.textContent='Ask again with the library';
@@ -744,7 +779,9 @@ async function ask(q,once={}){
  const el=addMessage('assistant');const ans=el.querySelector('.answer');ans.classList.add('cursor');ans.innerHTML='<span class="meta">Searching the library…</span>';
  const nolib=once.library?false:chat.opts.nolib;
  if(nolib)ans.innerHTML='<span class="meta">Answering without the library…</span>';
+ hush();
  const turn=makeTurn(el);turn.done=false;turn.nolib=nolib;turn.q=q;turn.el.classList.toggle('nolib',nolib);
+ if(once.voice){turn.speak=true;turn.spoken=0}
  const ctrl=new AbortController();state.ctrl=ctrl;
  live.set(chat.id,{chat,q,el,turn,ctrl});refreshHistory();
  try{
@@ -759,9 +796,10 @@ async function ask(q,once={}){
     const ev=JSON.parse(line);
     if(ev.type==='places'){turn.places=ev.places}
     else if(ev.type==='sources'){turn.sources=ev.sources;if(here())showSources(turn);if(!nolib)ans.innerHTML='<span class="meta">'+(ev.sources.length?`Found ${ev.sources.length} relevant sources. Writing…`:'Nothing in the library matched. Answering from model knowledge…')+'</span>'}
-    else if(ev.type==='token'){const stick=here()&&nearBottom();turn.text+=ev.text;ans.innerHTML=render(turn);if(stick)toBottom()}
+    else if(ev.type==='token'){const stick=here()&&nearBottom();turn.text+=ev.text;ans.innerHTML=render(turn);if(stick)toBottom();if(turn.speak)speakStream(turn,false)}
     else if(ev.type==='done'){if(typeof ev.text==='string')turn.text=ev.text;turn.done=true;turn.unverified=ev.unverified;turn.truncated=ev.truncated;turn.stats=ev.stats;turn.fast=ev.fast;turn.nolib=!!ev.nolib;paintTurn(turn);
-     if(here()&&state.selected===turn)showSources(turn,state.activeSrc?.turn===turn?state.activeSrc.n:null)}
+     if(here()&&state.selected===turn)showSources(turn,state.activeSrc?.turn===turn?state.activeSrc.n:null);
+     if(turn.speak)speakStream(turn,true)}
     else if(ev.type==='error'){throw new Error(ev.message)}
    }
   }
@@ -770,7 +808,7 @@ async function ask(q,once={}){
   live.delete(chat.id);
   if(e.name==='AbortError'){
    // Keep whatever was written so far; the conversation can continue from it.
-   turn.done=true;turn.stopped=true;paintTurn(turn);
+   turn.done=true;turn.stopped=true;if(turn.speak)hush();paintTurn(turn);
    if(!turn.text)ans.innerHTML='<span class="meta">Stopped before the answer started.</span>';
    if(here()&&state.selected===turn&&turn.sources.length)showSources(turn);
    record(chat,q,turn);
@@ -804,7 +842,7 @@ function resetView(){
  document.querySelectorAll('.suggest button').forEach(b=>b.onclick=()=>ask(b.textContent));
  $('#sources').innerHTML='<span class="nosrc">Sources for the selected answer appear here.</span>';
  $('#excerpt').hidden=true;$('#readerInfo').textContent='';
- $('#view').innerHTML='<div class="placeholder">Click a source number in an answer to open the page here.</div>';
+ $('#view').innerHTML=`<div class="placeholder">${TAP} a source number in an answer to open the page here.</div>`;
  $('#chatTitle').textContent='';$('.app').classList.remove('reading');
 }
 function newChat(){resetView();history.replaceState(null,'',location.pathname);showView('chat');refreshHistory();closeSideOnPhone();$('#input').focus()}
@@ -877,6 +915,70 @@ $('#lib').onclick=()=>{
 paintLib();
 $('#form').onsubmit=e=>{e.preventDefault();if(state.busy){state.ctrl?.abort();return}const q=$('#input').value;$('#input').value='';grow();ask(q)};
 $('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!state.busy)$('#form').requestSubmit()}});
+// ---- voice: ask out loud (phone) and hear answers ----
+// The iPhone app listens and speaks natively (Voice.swift); a computer can still read answers aloud with its own voices.
+const VOICE=window.webkit?.messageHandlers?.voice;
+const VOICE_IN=!!(VOICE&&window.stillhereVoiceIn);
+const VOICE_OUT=!!VOICE||'speechSynthesis' in window;
+let listening=false,speakingTurn=null;
+const SPEAK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+function voiceNote(t){const n=$('#voiceNote');n.textContent=t||'';n.hidden=!t}
+function setListening(on){listening=on;$('#mic').classList.toggle('on',on);$('#mic').title=on?'Stop listening':'Ask out loud';$('#mic').setAttribute('aria-label',$('#mic').title);if(!on)paintLib()}
+if(VOICE_IN){
+ $('#mic').hidden=false;
+ $('#mic').onclick=()=>{
+  if(listening){VOICE.postMessage({cmd:'stop'});return}
+  if(state.busy)state.ctrl?.abort();
+  hush();voiceNote('');$('#input').value='';grow();
+  setListening(true);$('#input').placeholder='Listening…';
+  VOICE.postMessage({cmd:'listen'});
+ };
+}
+window.stillhereVoice=ev=>{
+ if(ev.type==='download'){$('#input').placeholder='Getting voice ready…';voiceNote(`One-time download of the phone’s speech model: ${Math.round((ev.fraction||0)*100)}%`)}
+ else if(ev.type==='ready'){voiceNote('');$('#input').placeholder='Listening… tap the mic when you’re done'}
+ else if(ev.type==='partial'){$('#input').value=ev.text;grow()}
+ else if(ev.type==='final'){setListening(false);$('#input').value='';grow();if(ev.text.trim())ask(ev.text.trim(),{voice:true});else voiceNote('Didn’t catch anything. Tap the mic and try again.')}
+ else if(ev.type==='error'){setListening(false);voiceNote(ev.message)}
+ else if(ev.type==='speaking'&&!ev.on){const t=speakingTurn;speakingTurn=null;if(t)paintReadBtn(t)}
+};
+// What an answer sounds like: no citation numbers or markdown symbols.
+function speakable(t){
+ return t.replace(/\s*\[(?:M?\d+)(?:\s*[,;]\s*M?\d+)*\]/g,'').replace(/\*\*|__|`/g,'').replace(/^#+\s*/gm,'')
+  .replace(/^\s*[-*•]\s+/gm,'')
+  .replace(/^[ \t]*\|?[ \t:|-]*-{3,}[ \t:|-]*$/gm,'')   // a table's |---|---| line
+  .replace(/^[ \t]*\|(.*?)\|?[ \t]*$/gm,(_,row)=>row.split('|').map(c=>c.trim()).filter(Boolean).join(', ')+'.')   // a table row, read as one sentence
+  .replace(/[ \t]+/g,' ');
+}
+// While an answer is still being written, read each sentence as soon as it's complete.
+function speakStream(turn,final){
+ const t=speakable(turn.text);
+ let end=t.length;
+ if(!final){const m=[...t.slice(turn.spoken).matchAll(/[.!?:](?=\s)|\n/g)].pop();if(!m)return;end=turn.spoken+m.index+m[0].length}
+ const chunk=t.slice(turn.spoken,end);turn.spoken=Math.max(turn.spoken,end);
+ if(chunk.trim())speakOut(chunk,true,turn);
+}
+function speakOut(text,queue,turn){
+ const prev=speakingTurn;speakingTurn=turn;
+ if(VOICE)VOICE.postMessage({cmd:'speak',text,queue});
+ else{
+  if(!queue)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.onend=u.onerror=()=>setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)window.stillhereVoice({type:'speaking',on:false})},50);
+  speechSynthesis.speak(u);
+ }
+ if(prev&&prev!==turn)paintReadBtn(prev);
+ paintReadBtn(turn);
+}
+function hush(){
+ const t=speakingTurn;speakingTurn=null;
+ if(t){t.speak=false;paintReadBtn(t)}
+ if(VOICE)VOICE.postMessage({cmd:'hush'});else if(VOICE_OUT)speechSynthesis.cancel();
+}
+function paintReadBtn(turn){
+ const b=turn.el.querySelector('.readbtn');if(!b)return;
+ b.innerHTML=SPEAK_ICON+(speakingTurn===turn?'Stop reading':'Read aloud');
+}
 function grow(){const t=$('#input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}
 $('#input').addEventListener('input',grow);
 $('#newChat').onclick=newChat;$('#newChatTop').onclick=newChat;
@@ -920,10 +1022,11 @@ function paintLibrary(){
  const builtinGrid=f?`<div class="lgrid">${shown.map(d=>card(d,false)).join('')}</div>`+(shown.length?'':'<div class="lnote">No titles match.</div>')
   :`<div class="lgrid">${cats.map(c=>{const docs=inCat(c.name);return docs.length?`<div class="ldoc catcard" role="button" tabindex="0" data-cat="${esc(c.name)}"><span class="badge">${docs.length} source${docs.length===1?'':'s'}</span><b>${esc(c.name)}</b><span class="meta2">${esc(c.blurb)}</span></div>`:''}).join('')}</div>`;
  $('#libList').innerHTML=
-  `<div class="lhead">Your documents <span class="n">${lib.mine.length||''}</span></div>
+  // Adding your own documents isn't in the iPhone app yet.
+  (DEVICE!=='computer'?'':`<div class="lhead">Your documents <span class="n">${lib.mine.length||''}</span></div>
    <div class="lnote">PDFs, Word and text files you add stay on this computer. Answers can cite them like the built-in guides.</div>
-   <div class="lgrid">${jobs}${lib.mine.map(d=>card(d,true)).join('')}<label class="ldoc addcard"><span class="plus">+</span>Add documents<br>or drop files here<input type="file" multiple accept=".pdf,.txt,.md,.docx" hidden class="addinput"></label></div>
-   <div class="lhead">Built-in library <span class="n">${lib.builtin.length} documents</span><input class="lfilter" id="libFilter" type="search" placeholder="Search all sources" value="${esc(lib.filter)}"></div>
+   <div class="lgrid">${jobs}${lib.mine.map(d=>card(d,true)).join('')}<label class="ldoc addcard"><span class="plus">+</span>Add documents<br>or drop files here<input type="file" multiple accept=".pdf,.txt,.md,.docx" hidden class="addinput"></label></div>`)+
+  `   <div class="lhead">Built-in library <span class="n">${lib.builtin.length} documents</span><input class="lfilter" id="libFilter" type="search" placeholder="Search all sources" value="${esc(lib.filter)}"></div>
    <div class="lnote">CDC, FDA, National Weather Service and FoodSafety.gov material is available free on the original websites. Inclusion does not imply endorsement by any of these agencies.</div>
    ${builtinGrid}`+
   (lib.hidden.length?`<div class="lhead">Removed from the library <span class="n">${lib.hidden.length}</span></div>
@@ -1020,7 +1123,7 @@ function paintPicker(st){
   const low=st.ram_gb&&st.ram_gb<t.ram_gb;
   const tags=[];
   if(t.current&&t.installed)tags.push('In use');
-  if(t.id===st.recommended)tags.push('Recommended for this computer');
+  if(t.id===st.recommended)tags.push(`Recommended for this ${DEVICE}`);
   return `<button class="tier${t.id===pick?' on':''}" data-tier="${t.id}" aria-pressed="${t.id===pick}">`+
    `<span class="tierhead"><b>${esc(t.name)}</b><span class="tiersize">${t.installed?'Downloaded':gbs(t.bytes)}</span></span>`+
    `<span class="tierblurb">${esc(t.blurb)}</span>`+
@@ -1041,7 +1144,7 @@ function paintPicker(st){
  $('#setupClose').onclick=closeSetup;
  if($('#setupGo'))$('#setupGo').onclick=()=>startSetup(pick);
  if($('#setupUse'))$('#setupUse').onclick=()=>modelAction('use',pick);
- if($('#setupRemove'))$('#setupRemove').onclick=()=>{if(confirm(`Remove the ${t.name} AI from this computer? That frees ${gbs(t.bytes)}. You can download it again later.`))modelAction('remove',pick)};
+ if($('#setupRemove'))$('#setupRemove').onclick=()=>{if(confirm(`Remove the ${t.name} AI from this ${DEVICE}? That frees ${gbs(t.bytes)}. You can download it again later.`))modelAction('remove',pick)};
 }
 function paintSetup(st){
  lastSetup=st;
@@ -1051,7 +1154,7 @@ function paintSetup(st){
  const closeBtn=()=>{if(setupMode==='switch'){btns.insertAdjacentHTML('afterbegin','<button id="setupClose">Close</button>');$('#setupClose').onclick=closeSetup}};
  const name=m=>(st.tiers.find(t=>t.model===m)||{}).name||'the AI';
  if(!st.ollama){
-  say("stillhere's AI isn't running","Quit stillhere and open it again. If this keeps happening, restart your computer.");
+  say("stillhere's AI isn't running",`${DEVICE==='computer'?'Quit':'Close'} stillhere and open it again. If this keeps happening, restart your ${DEVICE}.`);
   btns.innerHTML='<button class="primary" id="setupRetry">Check again</button>';$('#setupRetry').onclick=checkSetup;closeBtn();return;
  }
  if(st.state==='running'){
@@ -1077,7 +1180,7 @@ function paintSetup(st){
   btns.innerHTML='<button class="primary" id="setupClose">Done</button>';$('#setupClose').onclick=closeSetup;return;
  }
  if(setupMode==='switch')say('AI model','Bigger models give more careful answers but are slower and need more memory. Every size works with no internet.');
- else say('Welcome to stillhere','Pick the AI to download. It runs on this computer, so it answers with no internet afterward. You can change it later.');
+ else say('Welcome to stillhere',`Pick the AI to download. It runs on this ${DEVICE}, so it answers with no internet afterward. You can change it later.`);
  paintPicker(st);
 }
 async function checkSetup(){

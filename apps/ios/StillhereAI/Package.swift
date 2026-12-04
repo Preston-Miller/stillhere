@@ -1,6 +1,6 @@
 // swift-tools-version: 6.2
 // The iPhone app's on-device AI: library search and chat, the phone's version of apps/desktop/server.
-// Builds for macOS too, so `swift run ai-check` can test it on a Mac (see README.md).
+// Builds for macOS too, so `swift run ai-check` and `map-check` can test it on a Mac (see README.md).
 
 import PackageDescription
 
@@ -26,6 +26,9 @@ let package = Package(
             ]),
         .executableTarget(
             name: "ai-check",
+            dependencies: ["StillhereAI"]),
+        .executableTarget(
+            name: "map-check",
             dependencies: ["StillhereAI"]),
     ]
 )

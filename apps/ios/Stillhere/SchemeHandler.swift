@@ -1,5 +1,5 @@
 // Serves the shared UI to the web view at stillhere://app/..., with no local network server.
-// Static files come from the bundle's web/ folder (copied from packages/ui at build time); /api/* goes to Router.
+// Static files come from the bundle's web/ folder (copied from packages/ui at build time); /api/* and /tiles/* go to Router.
 // The origin never changes, so the page's localStorage (settings, sidebar state) survives launches.
 
 import Foundation
@@ -26,7 +26,7 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         let path = url.path.isEmpty || url.path == "/" ? "/index.html" : url.path
-        if path.hasPrefix("/api/") {
+        if path.hasPrefix("/api/") || path.hasPrefix("/tiles/") {
             let req = Request(method: task.request.httpMethod ?? "GET", path: path, query: Self.query(url), body: Self.body(task.request))
             queue.async { self.answer(task, url: url, reply: self.router.handle(req)) }
             return

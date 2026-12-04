@@ -9,17 +9,21 @@ public final class AIService: @unchecked Sendable {
     public let library: Library?
     public let libraryRoot: URL        // the folder holding Final_Sources/
     public let chat: ChatService
+    public let maps: MapStore
     /// False where MLX can't run (the iOS Simulator): the UI says the AI isn't running.
     public let canRun: Bool
     private let lock = NSLock()
     private var loadError: String?
 
-    public init(libraryRoot: URL, database: URL, models: URL, canRun: Bool) {
+    /// `data` holds pins.json, location.json and maps/; `mapsSource` is the state files' base URL.
+    public init(libraryRoot: URL, database: URL, models: URL, data: URL, mapsSource: String, canRun: Bool) {
         self.libraryRoot = libraryRoot
         self.canRun = canRun
         library = try? Library(database: database)
         store = ModelStore(root: models)
-        chat = ChatService(engine: engine, library: library)
+        maps = MapStore(root: data.appendingPathComponent("maps", isDirectory: true), source: mapsSource)
+        chat = ChatService(engine: engine, library: library, maps: maps,
+                           pins: data.appendingPathComponent("pins.json"), me: data.appendingPathComponent("location.json"))
         store.onInstalled = { [weak self] m in self?.load(m) }
         for m in ModelSpec.all where store.installed(m) { load(m) }
     }
