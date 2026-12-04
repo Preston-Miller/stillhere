@@ -62,7 +62,8 @@ struct WebView: UIViewRepresentable {
         config.setURLSchemeHandler(SchemeHandler(webFolder: web, libraryFolder: Shared.library, router: Router(dataFolder: Shared.support, ai: Shared.ai)), forURLScheme: SchemeHandler.scheme)
         config.allowsInlineMediaPlayback = true
         // No page zoom: iOS otherwise zooms in on focus for text boxes under 16px (the ask box is 15px).
-        let noZoom = "document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')"
+        // viewport-fit=cover lets the page see the home-bar space (env(safe-area-inset-bottom)) it's drawn under.
+        let noZoom = "document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')"
         config.userContentController.addUserScript(WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         // The shared UI words things for the device ("saved on this phone", "Tap") and uses the GPS for My location
         // instead of "Set location" (Location.swift); the desktop apps leave both unset.

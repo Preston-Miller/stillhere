@@ -266,7 +266,6 @@ button{font:inherit;cursor:pointer}
 /* Compass (phone): arrows toward places, turned by map.js as the phone turns; the follow-my-location button. */
 .arw{display:inline-block;width:1em;margin-right:4px;text-align:center;font-weight:700;color:#2f6fd0;transition:transform .2s linear;visibility:hidden}
 .spop .dir{margin:4px 0 2px;font-size:15px;font-weight:600}
-.spop .dir .arw{font-size:18px}
 .locbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 .locbtn[data-mode=me] svg,.locbtn[data-mode=heading] svg{fill:#2f6fd0;stroke:#2f6fd0}
 .locbtn[data-mode=heading]{background:rgba(47,111,208,.14)!important}
@@ -296,8 +295,12 @@ button{font:inherit;cursor:pointer}
 .maphint{position:absolute;top:52px;left:10px;z-index:2;background:var(--ink);color:var(--panel);font-size:12px;padding:5px 10px;border-radius:6px}
 .coverhint,.maptoast{position:absolute;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .coverhint{top:56px}.maptoast{bottom:88px}
+/* iPhone: the map runs under the home bar, so lift what sits on its bottom edge (0 everywhere else). */
+#mapPane .maplibregl-ctrl-bottom-left,#mapPane .maplibregl-ctrl-bottom-right{bottom:env(safe-area-inset-bottom,0px)}
+.maptoast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.regions{padding-bottom:env(safe-area-inset-bottom,0px)}
 .coverhint[hidden],.maptoast[hidden],.measurebar[hidden]{display:none}
-.measurebar{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.measurebar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .measurebar .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .measurebar .dot{margin:0 6px;color:var(--muted)}
 .measurebar .tn{color:var(--muted);text-decoration:underline dotted;cursor:help}
@@ -378,6 +381,11 @@ button{font:inherit;cursor:pointer}
 #mapPane .msearch{position:absolute;top:12px;left:12px;z-index:3;width:min(460px,calc(100% - 86px));max-width:none;margin:0}
 #mapPane .msearch input{-webkit-appearance:none;appearance:none;border-radius:999px;padding:11px 18px 11px 42px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%23888' stroke-width='1.8'/%3E%3Cpath d='M12.8 12.8 17 17' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 15px center/18px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.18)}
 #mapPane .msearch input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+#mapPane .msearch input{padding-right:44px}
+#mapPane .msearch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.mclear{position:absolute;top:0;right:4px;width:40px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer}
+.mclear[hidden]{display:none}
+.mclear svg{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--line);stroke:var(--muted,#666);stroke-width:2.2;stroke-linecap:round;fill:none}
 #mapPane .mresults{top:calc(100% + 6px);border-radius:16px}
 #mapPane .maphint{top:112px;left:50%;transform:translateX(-50%);z-index:3}
 #mapPane .coverhint{top:112px}
@@ -477,6 +485,7 @@ button{font:inherit;cursor:pointer}
    <div id="map"></div>
     <div class="msearch">
      <input id="mapSearch" type="search" placeholder="Search places, coordinates, or a grid reference" autocomplete="off" spellcheck="false" aria-label="Search the map" aria-controls="mapResults">
+     <button type="button" class="mclear" id="mapClear" aria-label="Clear search" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
      <div class="mresults" id="mapResults" role="listbox" hidden></div>
     </div>
    <div class="mchips" id="mapChips" aria-label="Find nearby" hidden></div>

@@ -43,6 +43,8 @@ async function load(){
   if(cam&&Array.isArray(cam.center))userMoved=true;else cam=null;
   map=new maplibregl.Map({container:'map',style:style(key),...(cam?{center:cam.center,zoom:cam.zoom,bearing:cam.bearing||0}:{bounds:unionBounds(info.installed),fitBoundsOptions:{padding:20}}),attributionControl:{compact:true},maxZoom:17});
   mapReady=new Promise(r=>map.once('load',r));
+  // The credits (the ⓘ, bottom right) start folded; MapLibre opens them until the first drag otherwise.
+  map.once('idle',()=>map.getContainer().querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'));
   map.on('moveend',()=>{if(!userMoved)return;const c=map.getCenter();try{localStorage.setItem('mapCamera',JSON.stringify({center:[+c.lng.toFixed(5),+c.lat.toFixed(5)],zoom:+map.getZoom().toFixed(2),bearing:+map.getBearing().toFixed(1)}))}catch{}});
   // The map is often created while the window or sidebar is still settling; refit until the person moves it themselves.
   new ResizeObserver(()=>{map.resize();if(!userMoved&&info&&Object.keys(info.installed).length)map.fitBounds(unionBounds(info.installed),{padding:20,duration:0})}).observe(document.getElementById('map'));
@@ -76,8 +78,9 @@ function renderRegions(){
  const cat=(info.catalog?.states)||[];
  const byCode=new Map(cat.map(s=>[s.code,s]));
  for(const c of Object.keys(inst))if(!byCode.has(c))byCode.set(c,{code:c,name:c,bytes:inst[c].bytes});
- // Downloaded states first, then any downloading, then the rest; alphabetical within each.
- const rank=s=>inst[s.code]?0:jobs[s.code]?.state==='downloading'?1:2;
+ // Downloaded states first, then the rest alphabetically. A state that's downloading keeps its place (its progress
+ // bar shows there) and moves to the top once it's done.
+ const rank=s=>inst[s.code]?0:1;
  const rows=[...byCode.values()].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name)).filter(s=>!filter||s.name.toLowerCase().includes(filter)||s.code.toLowerCase()===filter);
  const used=Object.values(inst).reduce((n,s)=>n+s.bytes,0);
  $('#regionsNote').innerHTML=info.catalog_error?`<span class="warn">${esc(info.catalog_error)}</span>`:
@@ -298,6 +301,13 @@ function addPinLayers(){
  if(map.getSource('pins'))return;
  const d=dark(),accent=d?'#3f8a63':'#2f6f4f';
  for(const [k,[,color]] of Object.entries(KINDS)){const {img,r}=pinImage(color);map.addImage('pin-'+k,img,{pixelRatio:r})}
+ // Every result of a "near me" search, as dots (see showResultDots). Under the pins, so a saved pin stays on top.
+ map.addSource('results',{type:'geojson',data:resultData()});
+ map.addLayer({id:'results',type:'circle',source:'results',
+  paint:{'circle-radius':7,'circle-color':'#c0392b','circle-stroke-width':2,'circle-stroke-color':'#fff'}});
+ map.addLayer({id:'result-names',type:'symbol',source:'results',minzoom:12,
+  layout:{'text-field':['get','name'],'text-font':['Noto Sans Medium'],'text-size':13,'text-anchor':'top','text-offset':[0,.7],'text-max-width':10,'text-optional':true},
+  paint:{'text-color':d?'#f1b0a8':'#a02c20','text-halo-color':d?'#151714':'#fff','text-halo-width':1.6}});
  map.addSource('pins',{type:'geojson',data:pinData(),cluster:true,clusterRadius:36,clusterMaxZoom:12});
  map.addLayer({id:'pin-clusters',type:'circle',source:'pins',filter:['has','point_count'],
   paint:{'circle-color':accent,'circle-radius':['step',['get','point_count'],17,10,21,50,25],'circle-stroke-width':2,'circle-stroke-color':'#fff'}});
@@ -317,7 +327,7 @@ function addPinLayers(){
 function bindPinEvents(){
  const cv=map.getCanvas();
  const onMe=pt=>map.getLayer('me-dot')&&map.queryRenderedFeatures(pt,{layers:['me-dot']}).length>0;   // the dot wins over a pin under it
- for(const id of ['pins','pin-clusters','me-dot']){
+ for(const id of ['pins','pin-clusters','me-dot','results']){
   map.on('mouseenter',id,()=>{if(!drag&&!placing&&!measuring)cv.style.cursor='pointer'});
   map.on('mouseleave',id,()=>{if(!drag&&!placing&&!measuring)cv.style.cursor=''});
  }
@@ -330,6 +340,7 @@ function bindPinEvents(){
   userMoved=true;map.easeTo({...cam,zoom:Math.max(cam.zoom,13)});   // pins stop grouping above zoom 12
  });
  map.on('click','me-dot',e=>{if(placing||measuring||drag?.moved)return;openMe()});
+ map.on('click','results',e=>{if(placing||measuring||onMe(e.point))return;const r=resultDots[e.features[0].properties.i];if(r)pick(r)});
  map.on('click','pins',e=>{if(placing||measuring||onMe(e.point))return;const p=pins.find(x=>x.id===e.features[0].properties.id);if(p)editPin(p)});
  // Drag a pin to move it; the move can be undone from the notice instead of confirming first.
  map.on('mousedown','pins',e=>{
@@ -623,20 +634,38 @@ const PIN_KIND=l=>/hospital|clinic|doctor|pharmacy|dentist|first aid/i.test(l)?'
 const NEAR=/\b(?:(?:near|close to|around|by)\s+(?:me|here|us|my location)|nearby|near ?by|nearest|closest)\b/gi;
 function nearQuery(q){const t=q.replace(NEAR,' ');return t===q?null:t.replace(/\b(?:the|a|an|to|is|where|whats?|what's|find|show)\b/gi,' ').replace(/[?!.,]/g,' ').replace(/\s+/g,' ').trim()}
 let sTimer=0,sSeq=0,sItems=[],sOn=-1,sMarker=null;
-const sBox=$('#mapSearch'),sList=$('#mapResults');
+const sBox=$('#mapSearch'),sList=$('#mapResults'),sClear=$('#mapClear');
+// The x in the search bar: shown while there's text; clears the text, the result dots and the picked place.
+function syncClear(){sClear.hidden=!sBox.value}
+sClear.onmousedown=e=>e.preventDefault();   // keep the keyboard up if it already was
+sClear.onclick=()=>{clearTimeout(sTimer);++sSeq;sBox.value='';syncClear();showResultDots([]);renderResults([],'');popup?.remove();sMarker?.remove();sMarker=null};
 function fmt(v){return v.toFixed(5)}
 let nearNote='';
+// The places from the last "near me" search, drawn as dots so they stay on the map after one is picked.
+let resultDots=[];
+function resultData(){return {type:'FeatureCollection',features:resultDots.map((r,i)=>({type:'Feature',properties:{i,name:r.name},geometry:{type:'Point',coordinates:[r.lng,r.lat]}}))}}
+function showResultDots(items){resultDots=items.filter(r=>!r.coords);map?.getSource('results')?.setData(resultData())}
+// Search on a "near me" query: show them all, framed with My location, instead of jumping to the closest.
+function showAllResults(){
+ sList.hidden=true;sBox.blur();
+ if(!map||!resultDots.length)return;
+ userMoved=true;unfollow();popup?.remove();sMarker?.remove();sMarker=null;
+ const pts=resultDots.map(r=>[r.lng,r.lat]);if(me)pts.push([me.lng,me.lat]);
+ const lngs=pts.map(p=>p[0]),lats=pts.map(p=>p[1]);
+ map.fitBounds([[Math.min(...lngs),Math.min(...lats)],[Math.max(...lngs),Math.max(...lats)]],
+  {padding:{top:130,bottom:70,left:40,right:110},maxZoom:15,duration:700});
+}
 function renderResults(items,q){
  sItems=items;sOn=items.length?0:-1;
  if(!q){sList.hidden=true;return}
- sList.innerHTML=nearNote+(items.length?items.map((r,i)=>`<button role="option" data-i="${i}" class="${i===sOn?'on':''}">${esc(r.name)}<span class="sub">${r.coords?'':arrowTo(r.lng,r.lat)}${esc(r.sub)}</span></button>`).join('')
+ sList.innerHTML=nearNote+(items.length?items.map((r,i)=>`<button role="option" data-i="${i}" class="${i===sOn?'on':''}">${esc(r.name)}<span class="sub">${esc(r.sub)}</span></button>`).join('')
   :`<div class="none">${map?'No matches in your downloaded states. Street addresses aren’t searchable; try the street or town name.':'Download a state to search the map.'}</div>`);
  sList.hidden=false;paintArrows();
  sList.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(sItems[+b.dataset.i])});
 }
 async function runSearch(){
- const q=sBox.value.trim(),seq=++sSeq;
- if(!q){renderResults([],'');return}
+ const q=sBox.value.trim(),seq=++sSeq;syncClear();
+ if(!q){showResultDots([]);renderResults([],'');return}
  const items=[];const c=parseCoords(q);
  if(c)items.push({name:`Go to ${fmt(c.lat)}, ${fmt(c.lng)}`,sub:'Coordinates',lat:c.lat,lng:c.lng,label:'Coordinates',zoom:15,coords:true});
  // Grid references (US National Grid / MGRS, UTM). A grid with the zone left off uses the zone on screen.
@@ -661,8 +690,9 @@ async function runSearch(){
   }
   const r=await fetch(url).then(r=>r.json()).catch(()=>({results:[]}));
   if(seq!==sSeq)return;   // a newer keystroke already ran
-  for(const x of r.results)items.push({name:x.name,sub:[x.label,x.town||x.state,fromMe(x.lon,x.lat)].filter(Boolean).join(' · '),lat:x.lat,lng:x.lon,label:x.label,zoom:ZOOM_FOR[x.label]||16});
+  for(const x of r.results)items.push({name:x.name,sub:[x.label,x.town||x.state,fromMe(x.lon,x.lat)].filter(Boolean).join(' · '),place:[x.label,x.town||x.state].filter(Boolean).join(' · '),lat:x.lat,lng:x.lon,label:x.label,zoom:ZOOM_FOR[x.label]||16});
  }
+ showResultDots(nearQuery(q)?items:[]);
  renderResults(items,q);
 }
 function pick(r){
@@ -673,8 +703,8 @@ function pick(r){
  const el=document.createElement('div');el.className='searchdot';
  sMarker=new maplibregl.Marker({element:el}).setLngLat([r.lng,r.lat]).addTo(map);
  const box=document.createElement('div');box.className='spop';
- const dir=GPS&&me?`<div class="dir">${arrowTo(r.lng,r.lat)}<span class="dto" data-lng="${r.lng}" data-lat="${r.lat}">${esc(fromMe(r.lng,r.lat))}</span></div>`:'';
- box.innerHTML=`<b>${esc(r.coords?(r.title||'Coordinates'):r.name)}</b>${r.coords?'':`<span class="sub">${esc(r.sub)}</span>`}${dir}<div class="ll">${esc(fmtCoord(r.lat,r.lng))}</div><button type="button" data-a="pin">Save as pin</button><button type="button" data-a="clear">Clear</button>`;
+ const dir=GPS&&me?`<div class="dir"><span class="dto" data-lng="${r.lng}" data-lat="${r.lat}">${esc(fromMe(r.lng,r.lat))}</span></div>`:'';
+ box.innerHTML=`<b>${esc(r.coords?(r.title||'Coordinates'):r.name)}</b>${r.coords?'':`<span class="sub">${esc(dir&&r.place!=null?r.place:r.sub)}</span>`}${dir}<div class="ll">${esc(fmtCoord(r.lat,r.lng))}</div><button type="button" data-a="pin">Save as pin</button><button type="button" data-a="clear">Clear</button>`;
  popup=new maplibregl.Popup({offset:14,maxWidth:'260px',closeOnClick:false}).setLngLat([r.lng,r.lat]).setDOMContent(box).addTo(map);paintArrows();
  box.querySelector('[data-a=clear]').onclick=()=>{popup.remove();sMarker?.remove();sMarker=null};
  box.querySelector('[data-a=pin]').onclick=()=>{
@@ -688,7 +718,7 @@ const CHIPS=[['Hospitals','hospitals near me'],['Pharmacies','pharmacies near me
  ['Police','police near me'],['Fire stations','fire stations near me'],['Campgrounds','campgrounds near me'],['Hardware','hardware near me']];
 $('#mapChips').innerHTML=CHIPS.map(([n,q])=>`<button type="button" data-q="${esc(q)}">${esc(n)}</button>`).join('');
 $('#mapChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{sBox.value=b.dataset.q;if(!TOUCH)sBox.focus();clearTimeout(sTimer);runSearch()});
-sBox.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(runSearch,140)});
+sBox.addEventListener('input',()=>{syncClear();clearTimeout(sTimer);sTimer=setTimeout(runSearch,140)});
 sBox.addEventListener('focus',()=>{if(sBox.value.trim())runSearch()});
 sBox.addEventListener('blur',()=>setTimeout(()=>{sList.hidden=true},120));
 sBox.addEventListener('keydown',e=>{
@@ -697,7 +727,13 @@ sBox.addEventListener('keydown',e=>{
   sOn=(sOn+(e.key==='ArrowDown'?1:-1)+sItems.length)%sItems.length;
   sList.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sOn));
   sList.querySelectorAll('button')[sOn]?.scrollIntoView({block:'nearest'});
- }else if(e.key==='Enter'){e.preventDefault();clearTimeout(sTimer);if(sOn>=0)pick(sItems[sOn]);else runSearch().then(()=>sItems[0]&&pick(sItems[0]))}
+ }else if(e.key==='Enter'){
+  e.preventDefault();clearTimeout(sTimer);
+  // A "near me" search shows every result; anything else goes to the highlighted (or best) match.
+  const moved=sOn>0;   // picked a row with the arrow keys
+  const go=()=>{if(nearQuery(sBox.value.trim())&&resultDots.length>1&&!moved)showAllResults();else if(sItems[sOn>=0?sOn:0])pick(sItems[sOn>=0?sOn:0])};
+  if(sItems.length&&sList.hidden===false)go();else runSearch().then(go);
+ }
  else if(e.key==='Escape'){sList.hidden=true}
 });
 

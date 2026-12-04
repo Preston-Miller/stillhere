@@ -31,6 +31,8 @@ final class Location: NSObject, CLLocationManagerDelegate {
         manager.activityType = .other
         manager.headingFilter = 2   // degrees
         // Headings are relative to the top of the screen, so they follow the phone when it turns sideways.
+        // iOS only reports turns once asked to.
+        UIDevice.current.beginGeneratingDeviceOrientationNotifications()
         NotificationCenter.default.addObserver(forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.orient()
         }
@@ -74,10 +76,12 @@ final class Location: NSObject, CLLocationManagerDelegate {
         orient()
         if CLLocationManager.headingAvailable() { manager.startUpdatingHeading() }
         #if targetEnvironment(simulator)
-        if ProcessInfo.processInfo.environment["STILLHERE_FAKE_HEADING"] == "1", fakeHeading == nil {
-            var h = 0.0
+        // STILLHERE_FAKE_HEADING=1 turns slowly; any other number holds that heading (e.g. 90 = facing east).
+        if let fake = ProcessInfo.processInfo.environment["STILLHERE_FAKE_HEADING"], fakeHeading == nil {
+            let fixed = fake == "1" ? nil : Double(fake)
+            var h = fixed ?? 0
             fakeHeading = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-                h = (h + 3).truncatingRemainder(dividingBy: 360)
+                if fixed == nil { h = (h + 3).truncatingRemainder(dividingBy: 360) }
                 self?.sendHeading(h, declination: -10.6, accuracy: 10)
             }
         }
