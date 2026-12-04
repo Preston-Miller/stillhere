@@ -1,7 +1,7 @@
 """Map context for the chat: the person's saved location, their pins, and nearby places from the downloaded
 state maps, turned into numbered map items [M1], [M2]... that the model can cite like library excerpts.
 
-Only added when the question is about places (where, nearest, how far, a pin...), so ordinary questions keep
+Only added when the question is about places (nearest, how far, where to find a kind of place, a pin...), so ordinary questions keep
 their short prompt. Distances are straight lines from My location; the maps can't do road routing.
 """
 import json,math,re
@@ -24,8 +24,13 @@ KINDS=[
  ('trailhead',r'trailhead|\btrails?\b|hike|hiking',['Trailhead']),
  ('town',r'\btown|\bcity\b|village|settlement|civilization',['City','Town','Village']),
 ]
-PLACE_INTENT=re.compile(r'\b(near|nearest|nearby|closest|close to|close by|around (here|me)|where|map|pins?|route|directions?|distance|how far|miles?|km|'
-                        r'kilomet|walk to|drive to|get to|go to|head to|evacuat|meet(ing)?( point| spot| place)?|rally|my location|location|local|in my area|find)\b',re.I)
+# A question is about places when it says so outright (nearest, how far, near me...), or when a looser word
+# (where, find, near...) comes with a kind of place from KINDS. "Where should I put a generator?" is not a map
+# question; "where can I get water?" is.
+PLACE_INTENT=re.compile(r'\b(nearest|nearby|closest|near (me|here|us)|close by|around (here|me)|directions? to|how far|evacuat\w*|'
+                        r'meet(ing)? (point|spot|place)|rally point|my location|in my area|where am i|on (the|my) map)\b',re.I)
+PLACE_LOOSE=re.compile(r'\b(near|close to|around|where|find|route|directions?|distance|miles?|km|kilomet\w*|walk to|drive to|get to|'
+                       r'go to|head to|local|location|map)\b',re.I)
 PIN_WORDS=re.compile(r'\b(pins?|pinned|saved (spot|place|point)s?|marked|my (cache|stash|meeting|spot)s?|meeting (point|spot|place)|rally point)\b',re.I)
 PIN_KIND_NAMES={'meeting':'meeting point','water':'water','shelter':'shelter','supplies':'supplies / cache','medical':'medical','danger':'danger','other':'other'}
 SETTLEMENT=['City','Town','Village','Hamlet']
@@ -64,7 +69,7 @@ def build(question,maps,pins_path,me_path):
  me=read_json(me_path,None)
  if not (isinstance(me,dict) and 'lng' in me):me=None
  label_hit=any(len(w)>=4 and re.search(r'\b'+re.escape(w)+r'\b',q) for p in pins for w in re.findall(r'\w+',(p.get('label') or '').lower()))
- intent=bool(PLACE_INTENT.search(q))
+ intent=bool(PLACE_INTENT.search(q)) or bool(PLACE_LOOSE.search(q) and any(re.search(pat,q) for _,pat,_ in KINDS))
  if not (intent or label_hit or PIN_WORDS.search(q)):return [],''
  installed=maps.installed()
  items=[];notes=[]

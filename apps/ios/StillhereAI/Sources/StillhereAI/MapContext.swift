@@ -24,7 +24,11 @@ enum MapContext {
         ("trailhead", #"trailhead|\btrails?\b|hike|hiking"#, ["Trailhead"]),
         ("town", #"\btown|\bcity\b|village|settlement|civilization"#, ["City", "Town", "Village"]),
     ]
-    static let placeIntent = #"\b(near|nearest|nearby|closest|close to|close by|around (here|me)|where|map|pins?|route|directions?|distance|how far|miles?|km|kilomet|walk to|drive to|get to|go to|head to|evacuat|meet(ing)?( point| spot| place)?|rally|my location|location|local|in my area|find)\b"#
+    // A question is about places when it says so outright (nearest, how far, near me...), or when a looser word
+    // (where, find, near...) comes with a kind of place from `kinds`. "Where should I put a generator?" is not a map
+    // question; "where can I get water?" is. Same rule as mapctx.py.
+    static let placeIntent = #"\b(nearest|nearby|closest|near (me|here|us)|close by|around (here|me)|directions? to|how far|evacuat\w*|meet(ing)? (point|spot|place)|rally point|my location|in my area|where am i|on (the|my) map)\b"#
+    static let placeLoose = #"\b(near|close to|around|where|find|route|directions?|distance|miles?|km|kilomet\w*|walk to|drive to|get to|go to|head to|local|location|map)\b"#
     static let pinWords = #"\b(pins?|pinned|saved (spot|place|point)s?|marked|my (cache|stash|meeting|spot)s?|meeting (point|spot|place)|rally point)\b"#
     static let pinKindNames = ["meeting": "meeting point", "water": "water", "shelter": "shelter", "supplies": "supplies / cache",
                                "medical": "medical", "danger": "danger", "other": "other"]
@@ -87,7 +91,7 @@ enum MapContext {
                 w.count >= 4 && found(#"\b"# + NSRegularExpression.escapedPattern(for: w) + #"\b"#, q)
             }
         }
-        let intent = found(placeIntent, q, ci: true)
+        let intent = found(placeIntent, q, ci: true) || (found(placeLoose, q, ci: true) && kinds.contains { found($0.1, q) })
         guard intent || labelHit || found(pinWords, q, ci: true) else { return ([], "") }
         let installed = maps.installedCodes
         var items: [[String: Any]] = [], lines: [String] = [], notes: [String] = []
