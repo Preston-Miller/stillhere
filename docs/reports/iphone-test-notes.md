@@ -8,8 +8,12 @@ Nothing here is decided or built yet.
 - [x] **Library button isn't obvious.** It's not clear that it turns the emergency guide search on and off.
       Done: replaced by a "Sources" switch above the ask box, on the right, that says On or Off (all platforms). Answers made
       with it off are labeled "Sources off".
-- [ ] **Freezer example question wraps to two lines** and the bubble looks odd. Keep the question, it's a good example;
-      fix how it looks.
+- [x] **Freezer example question wraps to two lines** and the bubble looks odd. Keep the question, it's a good example;
+      fix how it looks. Done: the new chat page is now just the logo and "What do you need to know?" (no intro text, no
+      example questions).
+- [x] **Phone layout.** A tab bar at the bottom (Chat · Map · Sources) replaces those three in the menu, which now
+      holds just New chat and saved chats. Round floating top buttons, a taller ask box with the mic inside. The
+      tab bar hides while the keyboard is up.
 - [x] **New chat and menu buttons should be a little bigger.** Done: on touch screens the top-bar buttons are
       44pt tap targets (Apple's size, up from 34) with larger icons. Same for the close buttons on sources.
 
