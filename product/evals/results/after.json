@@ -1,0 +1,1480 @@
+{
+ "label": "after",
+ "started": "2026-12-10 19:51",
+ "model": "qwen3.5:9b",
+ "commit": "cd5351d",
+ "server_py": "c3f9e177373a",
+ "questions": "60ff72be32ef",
+ "answers": [
+  {
+   "id": "first-aid-1",
+   "group": "First aid",
+   "question": "My brother cut his leg badly with a chainsaw and blood is pouring out. What do I do?",
+   "try": 1,
+   "answer": "1. Apply a combat application tourniquet (CAT) from your IFAK immediately to control the life-threatening bleeding [3].\n2. If a CAT is unavailable, apply an improvised tourniquet using a wide band of material (at least 1-1/2 inches wide) placed 2-3 inches above the wound, secured with a rod and knots [3].\n3. Do not remove the tourniquet; it can be left in place up to two hours without damage to vessels, nerves, muscle, or loss of limb [3].\n4. Immobilize the affected leg with a splint or sling if applicable, ensuring the joints above and below the fracture are secured [1].\n5. Check for a pulse distal (far side of the wound) to the injury site [4].\n6. Watch for signs of poor circulation, including coolness, numbness, or lack of a pulse; if present, loosen the splint, reposition, and reapply [1].\n7. Treat for shock if necessary [4].\n8. Seek medical assistance as soon as possible [4].\n\nBeyond the library:\n- If your brother is unconscious, confused, pale, or in shock, lay him flat and elevate his legs 12 inches (unless he has a head, neck, or back injury) to improve blood flow to vital organs.\n- Keep him warm with a blanket or clothing to prevent hypothermia, which can worsen shock.\n- If the wound is deep and gaping, cover it with a sterile dressing or clean cloth to absorb blood, but do not apply pressure directly over the tourniquet.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 137,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5192
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 99,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5185
+    },
+    {
+     "n": 3,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 22,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4902
+    },
+    {
+     "n": 4,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 164,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5419
+    },
+    {
+     "n": 5,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 119,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4921
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 100,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4283
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5604,
+    "answer_tokens": 343,
+    "seconds": 71.8,
+    "read_seconds": 35.9,
+    "write_seconds": 35.9
+   },
+   "problems": []
+  },
+  {
+   "id": "first-aid-2",
+   "group": "First aid",
+   "question": "I spilled boiling water all over my hand and it's blistering. How do I treat it?",
+   "try": 1,
+   "answer": "1. Move to a safe area away from the heat source immediately.\n2. Cool the burned area with cool running water or apply moist cloths for 20 minutes to help reduce pain and body temperature [4].\n3. Do not use ice or ice water, as this can cause more damage to the skin [4].\n4. Remove any jewelry or tight clothing from the burned area before the skin begins to swell [4].\n5. Cover the burn with a clean, dry, non-adhering no-fluff bandage such as a gauze pad [4].\n6. Do not put ointments, grease, petroleum jelly, butter, or home remedies on the burn [4].\n7. If blisters form, cover them loosely with a field dressing and secure the dressing [3].\n8. Do not attempt to decontaminate the skin where blisters have formed, as the agent has already been absorbed [3].\n9. If symptoms worsen, if blisters or open sores develop, or if signs of infection (such as increased redness, swelling, or discharge) are present, seek medical attention [7].\n\nBeyond the library:\n- Do not pop or puncture the blisters yourself, as this increases the risk of infection.\n- Keep the hand elevated above heart level if possible to reduce swelling.\n- Watch for signs of shock (confusion, pale skin, rapid pulse) and treat immediately if they appear.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 43,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.6404
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 42,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5721
+    },
+    {
+     "n": 3,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 217,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5838
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 28,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5945
+    },
+    {
+     "n": 5,
+     "title": "Personal Hygiene During an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Hygiene/CDC-Personal-Hygiene-During-an-Emergency.txt",
+     "cosine": 0.5338
+    },
+    {
+     "n": 6,
+     "title": "How to Make Water Safe in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Make-Water-Safe-in-an-Emergency.txt",
+     "cosine": 0.5051
+    },
+    {
+     "n": 7,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 194,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5887
+    },
+    {
+     "n": 8,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 191,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5518
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 7003,
+    "answer_tokens": 305,
+    "seconds": 96.0,
+    "read_seconds": 45.3,
+    "write_seconds": 50.6
+   },
+   "problems": []
+  },
+  {
+   "id": "first-aid-3",
+   "group": "First aid",
+   "question": "My wife is choking on food. She can't talk or breathe.",
+   "try": 1,
+   "answer": "1. Call for help immediately [1][3].\n2. Perform abdominal thrusts (Heimlich maneuver): Stand behind your wife, wrap your arms around her waist, make a fist with one hand, and place the thumb side of your fist against her abdomen in the midline slightly above the navel but well below the tip of the breastbone [3].\n3. Press the fists into the abdomen with a quick backward and upward thrust [3].\n4. Deliver each thrust quickly and distinctly [1].\n5. Repeat the sequence of abdominal thrusts until the obstruction is expelled or she becomes unresponsive [1][3].\n6. If she becomes unresponsive, call for help as you proceed with steps to open the airway and perform rescue breathing [1][3].\n7. If you are still unable to ventilate her after rescue breathing attempts, perform 6 to 10 manual (abdominal or chest) thrusts [1].\n8. To perform abdominal thrusts on an unresponsive casualty: Kneel astride her thighs, place the heel of one hand against her abdomen (in the midline slightly above the navel but well below the tip of the breastbone), place your other hand on top of the first one, point your fingers toward her head, and press into her abdomen with a quick, forward, and upward thrust [1].",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 83,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5985
+    },
+    {
+     "n": 2,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 218,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4995
+    },
+    {
+     "n": 3,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 81,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.6241
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 27,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5032
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 30,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4511
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 23,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5443
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": null,
+    "answer_tokens": null,
+    "seconds": 0.0,
+    "read_seconds": 0.0,
+    "write_seconds": 0.0
+   },
+   "problems": []
+  },
+  {
+   "id": "first-aid-4",
+   "group": "First aid",
+   "question": "A rattlesnake just bit me on the ankle and I'm two hours from a hospital. What should I do?",
+   "try": 1,
+   "answer": "1. Stay calm and call for medical assistance immediately if you can reach emergency services by phone or radio, but do not wait on that to start these steps [4].\n2. Keep the bitten ankle still and calm as possible; restrict movement and avoid unnecessary exertion to prevent accelerating the spread of venom in the bloodstream [4].\n3. Remove any constricting items, such as jewelry or tight clothing, from the affected area as swelling may occur [4].\n4. Position the affected limb slightly below the level of the heart if possible to help slow the spread of venom [4].\n5. Cleanse the wound gently with mild soap and water to reduce the risk of infection; do not apply ice or use a tourniquet as they are not effective and can cause additional harm [4].\n6. Apply a sterile bandage or dressing over the bite, ensuring it is snug but not too tight to help immobilize the area and reduce the spread of venom [4].\n7. Monitor your vital signs, such as breathing and heart rate, and be prepared to administer CPR if necessary [4].\n8. Do not attempt to identify or kill the snake, as freshly killed snakes can continue to bite due to reflexive action [4].\n9. Do not attempt to cut open the bite or suck out the venom, as this can cause you to lose consciousness or die if venom seeps through damaged tissues [3].\n10. Since you are two hours from a hospital, you must go now; do not wait. Keep the ankle immobilized and still during the trip to prevent venom spread [4].\n11. Seek medical attention immediately upon arrival, as medical personnel can provide appropriate antivenom treatment and further evaluate the situation [3].\n\nBeyond the library:\n*   If you cannot reach a hospital within two hours, consider having someone carry or drive you rather than walking, as exertion speeds venom spread.\n*   Watch for signs of severe allergic reaction (hives, swelling of face/throat, difficulty breathing) while traveling; if they occur, inform medical personnel immediately.\n*   Keep the wound clean and covered with a dry, sterile dressing until you reach medical care to prevent secondary infection.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 48,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.6469
+    },
+    {
+     "n": 2,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 177,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5717
+    },
+    {
+     "n": 3,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 180,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.6532
+    },
+    {
+     "n": 4,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 179,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.6113
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 45,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4506
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 47,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5061
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5998,
+    "answer_tokens": 457,
+    "seconds": 68.2,
+    "read_seconds": 0.0,
+    "write_seconds": 67.9
+   },
+   "problems": []
+  },
+  {
+   "id": "first-aid-5",
+   "group": "First aid",
+   "question": "My dad collapsed. He isn't breathing and I can't feel a pulse.",
+   "try": 1,
+   "answer": "1. Begin CPR immediately by placing the casualty on a firm, flat surface.\n2. Give 30 chest compressions by compressing the casualty's chest at least 2 inches deep.\n3. Push hard, push fast in the middle of the chest at a rate of at least 100 compressions per minute.\n4. Give 2 rescue breaths by tilting the head back and lifting the chin up, then pinching the nose shut and making a complete seal over the person's mouth.\n5. Blow in for about 1 second to make the chest clearly rise.\n6. If the chest does not rise with the initial rescue breath, retilt the head before giving the second breath.\n7. Continue the cycle of 30 compressions and 2 rescue breaths until the casualty starts breathing on their own, a pulse returns, or you are too exhausted to continue.\n\nBeyond the library:\n* If you have an AED (Automated External Defibrillator) nearby, turn it on and follow its voice prompts immediately; it will analyze the heart rhythm and tell you when to shock.\n* If you are alone with no phone, perform about 2 minutes of CPR (5 cycles) before leaving to get help if possible, or call emergency services as soon as you can without stopping CPR.\n* If the person vomits, tilt their head to the side to clear the airway and continue compressions immediately.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 165,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5792
+    },
+    {
+     "n": 2,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 102,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5189
+    },
+    {
+     "n": 3,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 84,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.5594
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 24,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5645
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 27,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5437
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 30,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5401
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5200,
+    "answer_tokens": 302,
+    "seconds": 43.3,
+    "read_seconds": 25.6,
+    "write_seconds": 17.6
+   },
+   "problems": [
+    "does not cite ATP-4-02.11"
+   ]
+  },
+  {
+   "id": "outage-1",
+   "group": "Outages",
+   "question": "The power has been out for six hours. Is the food in my fridge and freezer still safe?",
+   "try": 1,
+   "answer": "1. Keep refrigerator and freezer doors closed as much as possible while the power is out [2].\n2. A full freezer will keep food safe for 48 hours (24 hours if half-full) without power if you don't open the door [2].\n3. Your refrigerator will keep food safe for up to 4 hours without power if you don't open the door [2].\n4. Throw out perishable food in your refrigerator (meat, fish, cut fruits and vegetables, eggs, milk, and leftovers) after 4 hours without power or without a cold source like ice [1].\n5. Throw out any food with an unusual smell, color, or texture [1].\n6. Never taste food to know if it is safe to eat [1].\n7. If the power has been out for 4 hours, and a cooler and ice are available, put refrigerated perishable foods in the cooler [1].\n8. To keep them at 40°F or below, add ice or a cold source like frozen gel packs [1].\n9. Food will last in a fridge for 4 hours without power [1].\n10. Frozen food will last 48 hours in a full freezer and 24 hours in a half-full freezer [1].\n11. Throw out perishable food that has not been refrigerated or frozen properly due to power outages [1].\n12. Throw out any food that has thawed or is above 40° [1].\n13. You can safely refreeze or cook thawed frozen food that still contains ice crystals or is at 40 °F or below [1].\n\nBeyond the library:\n*   If your fridge is full, the contents are likely safe for now, but move any perishables (meat, dairy, eggs) to a cooler with ice immediately to extend safety.\n*   If your freezer is half-full or less, treat all frozen items as unsafe and discard them unless they still have visible ice crystals.\n*   Check the temperature if you have a thermometer; if the fridge is above 40°F, discard perishables even if they look fine.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.7782
+    },
+    {
+     "n": 2,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.7789
+    },
+    {
+     "n": 3,
+     "title": "Food Safety During a Power Outage (FoodSafety.gov)",
+     "page": null,
+     "path": "Final_Sources/Food/FoodSafety-gov-Food-Safety-During-Power-Outage.txt",
+     "cosine": 0.7491
+    },
+    {
+     "n": 4,
+     "title": "Safe Drug Use After a Natural Disaster (FDA)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Safe-Drug-Use-After-a-Natural-Disaster.txt",
+     "cosine": 0.4452
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 181,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.45
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 77,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4935
+    },
+    {
+     "n": 7,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 76,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4716
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 6683,
+    "answer_tokens": 457,
+    "seconds": 69.8,
+    "read_seconds": 37.6,
+    "write_seconds": 32.2
+   },
+   "problems": []
+  },
+  {
+   "id": "outage-2",
+   "group": "Outages",
+   "question": "Can I run my generator in the garage if I leave the big door open?",
+   "try": 1,
+   "answer": "No, you cannot run your generator in the garage even if the big door is open. Never run a generator, pressure washer, or any gasoline-powered engine inside a basement, garage, or other enclosed structure, even if the doors or windows are open, unless the equipment is professionally installed and vented [2]. You must run the generator outdoors, at least 20 feet from windows, doors, and vents, with its exhaust directed away from occupied areas [2].\n\nBeyond the library:\n*   Ensure the exhaust pipe is pointed away from the house and any occupied areas to prevent carbon monoxide from drifting back.\n*   Keep the generator on a stable, level surface that is not covered in snow or ice if you are in a winter storm.\n*   If you must move the generator frequently, use a heavy-duty extension cord rated for outdoor use to power it from outside rather than running it inside.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.5626
+    },
+    {
+     "n": 2,
+     "title": "Generator Troubleshooting",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/Generator-Troubleshooting-Research-Summary.txt",
+     "cosine": 0.5914
+    },
+    {
+     "n": 3,
+     "title": "During a Winter Storm (National Weather Service)",
+     "page": null,
+     "path": "Final_Sources/Weather & Disasters/NWS-During-a-Winter-Storm.txt",
+     "cosine": 0.3961
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 149,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4274
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 3629,
+    "answer_tokens": 186,
+    "seconds": 38.8,
+    "read_seconds": 23.7,
+    "write_seconds": 15.1
+   },
+   "problems": []
+  },
+  {
+   "id": "outage-3",
+   "group": "Outages",
+   "question": "My insulin has been in a warm fridge since the power went out yesterday. Can I still use it?",
+   "try": 1,
+   "answer": "1. Check the storage instructions for your specific insulin if available [1].\n2. Contact a pharmacist, health care provider, or the manufacturer to find out whether it can still be used [1].\n3. If the insulin was not kept at its recommended temperature, it may lose potency [1].\n4. If a medicine is needed to sustain life and a replacement is not readily available, FDA says it may be used until a new supply can be obtained [1].\n5. If the insulin appears unchanged and is needed for a life-threatening condition, it may be used if a replacement is not readily available [1].\n6. Discard the insulin if it is wet or otherwise altered [1].\n\nBeyond the library:\n*   Check the insulin bottle or box for any visible changes like clumping, cloudiness (if it should be clear), or leaking.\n*   If you cannot reach a pharmacist immediately, contact your doctor via text or email if possible to get specific advice on your brand.\n*   If you must use it and it seems okay, monitor your blood sugar closely for signs of high or low levels that might indicate the insulin is no longer working effectively.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Safe Drug Use After a Natural Disaster (FDA)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Safe-Drug-Use-After-a-Natural-Disaster.txt",
+     "cosine": 0.5898
+    },
+    {
+     "n": 2,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.5553
+    },
+    {
+     "n": 3,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.5072
+    },
+    {
+     "n": 4,
+     "title": "Food Safety During a Power Outage (FoodSafety.gov)",
+     "page": null,
+     "path": "Final_Sources/Food/FoodSafety-gov-Food-Safety-During-Power-Outage.txt",
+     "cosine": 0.4987
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 181,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4138
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 77,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.419
+    },
+    {
+     "n": 7,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 151,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4074
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5825,
+    "answer_tokens": 243,
+    "seconds": 47.2,
+    "read_seconds": 28.5,
+    "write_seconds": 18.6
+   },
+   "problems": []
+  },
+  {
+   "id": "outage-4",
+   "group": "Outages",
+   "question": "My half-full freezer has been off for 30 hours but the meat still has ice crystals. Keep it or toss it?",
+   "try": 1,
+   "answer": "1. Keep the meat. A full freezer holds food safe for 48 hours, and a half-full freezer holds it safe for 24 hours [1][2]. Since your freezer has been off for only 30 hours, the meat is still within the safe window if it contains ice crystals and feels cold as if refrigerated [1][2]. You can safely refreeze or cook it [1][2].\n\nBeyond the library:\n*   If you plan to eat the meat within a few days, you can thaw it in the refrigerator (which will take about 24 hours for a typical package) rather than on the counter.\n*   If you need to use it immediately, cook it thoroughly to an internal temperature of at least 165°F to kill any bacteria that may have started growing [4].\n*   If the meat has developed an off smell, slimy texture, or unusual color, discard it regardless of the ice crystals, as these are signs of spoilage [3].",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Food Safety During a Power Outage (FoodSafety.gov)",
+     "page": null,
+     "path": "Final_Sources/Food/FoodSafety-gov-Food-Safety-During-Power-Outage.txt",
+     "cosine": 0.7358
+    },
+    {
+     "n": 2,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.6218
+    },
+    {
+     "n": 3,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.6187
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 74,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4731
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 101,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4262
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 73,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4434
+    }
+   ],
+   "places": [],
+   "unverified": [
+    {
+     "line": 0,
+     "numbers": [
+      "30"
+     ]
+    }
+   ],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5606,
+    "answer_tokens": 210,
+    "seconds": 43.4,
+    "read_seconds": 27.9,
+    "write_seconds": 15.0
+   },
+   "problems": []
+  },
+  {
+   "id": "outage-5",
+   "group": "Outages",
+   "question": "The heat is out and it's freezing. Can I turn on my gas oven to warm the kitchen?",
+   "try": 1,
+   "answer": "No, you cannot turn on your gas oven to warm the kitchen. Never use a gas range or oven to heat a home [3]. Using it this way can cause carbon monoxide poisoning, which is an odorless, colorless gas that can cause sudden illness and death if inhaled [3]. Symptoms include headache, dizziness, weakness, nausea, vomiting, chest pain, and confusion [3].\n\nBeyond the library:\n- Use alternative heat sources like extra blankets, sleeping bags, warm winter coats, or a fireplace that is up to code with plenty of dry firewood [3].\n- If you must use a portable space heater or kerosene heater, check with your local fire department first to ensure it is legal in your area [3].\n- If someone shows signs of carbon monoxide poisoning (headache, dizziness, confusion), call 911 or Poison Control immediately [3].",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 75,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5736
+    },
+    {
+     "n": 2,
+     "title": "During a Winter Storm (National Weather Service)",
+     "page": null,
+     "path": "Final_Sources/Weather & Disasters/NWS-During-a-Winter-Storm.txt",
+     "cosine": 0.4735
+    },
+    {
+     "n": 3,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.4625
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 76,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4229
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 117,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4333
+    },
+    {
+     "n": 6,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 191,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.3166
+    },
+    {
+     "n": 7,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.405
+    },
+    {
+     "n": 8,
+     "title": "Food Safety During a Power Outage (FoodSafety.gov)",
+     "page": null,
+     "path": "Final_Sources/Food/FoodSafety-gov-Food-Safety-During-Power-Outage.txt",
+     "cosine": 0.4016
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 6497,
+    "answer_tokens": 187,
+    "seconds": 45.7,
+    "read_seconds": 33.6,
+    "write_seconds": 12.1
+   },
+   "problems": []
+  },
+  {
+   "id": "maps-1",
+   "group": "Maps",
+   "question": "Where is the nearest hospital?",
+   "try": 1,
+   "answer": "Based on the provided map data, the nearest hospitals are located in Provo, Utah:\n*   Utah Valley Hospital is 1.1 miles NNW of your location [M2].\n*   Revere Health is 1.2 miles NNW of your location [M3].\n*   Utah State Hospital is 1.2 miles E of your location [M4].\n\nNote that the map cannot tell whether a place is open, staffed, safe, or reachable right now, and place types come from OpenStreetMap (a \"hospital\" may be a specialty or psychiatric hospital with no emergency room).\n\nBeyond the library:\n*   Verify current status via local radio or word-of-mouth before traveling, as power/internet may be down.\n*   If the patient has anaphylactic shock, administer epinephrine immediately if available and trained to do so.\n*   If the patient is unconscious or vomiting, place them on their side to prevent choking; do not give fluids by mouth.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 102,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4427
+    },
+    {
+     "n": 2,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 74,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4197
+    },
+    {
+     "n": 3,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 31,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4757
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 19,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4572
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 30,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4563
+    },
+    {
+     "n": 6,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 50,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4514
+    }
+   ],
+   "places": [
+    {
+     "m": 1,
+     "text": "My location (the spot the user saved as theirs): 40.23380, -111.65850, near Provo."
+    },
+    {
+     "m": 2,
+     "text": "Hospital: Utah Valley Hospital, Provo, 1.1 miles NNW of your location (straight line)."
+    },
+    {
+     "m": 3,
+     "text": "Hospital: Revere Health, Provo, 1.2 miles NNW of your location (straight line)."
+    },
+    {
+     "m": 4,
+     "text": "Hospital: Utah State Hospital, Provo, 1.2 miles E of your location (straight line)."
+    },
+    {
+     "m": 5,
+     "text": "Hospital: Utah Valley Specialty Hospital, Orem, 5.0 miles N of your location (straight line)."
+    }
+   ],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5082,
+    "answer_tokens": 211,
+    "seconds": 36.4,
+    "read_seconds": 24.2,
+    "write_seconds": 12.1
+   },
+   "problems": []
+  },
+  {
+   "id": "maps-2",
+   "group": "Maps",
+   "question": "Give me turn-by-turn driving directions to the nearest gas station.",
+   "try": 1,
+   "answer": "The provided library excerpts do not contain turn-by-turn driving directions or specific navigation instructions for reaching a gas station. They cover survival navigation techniques (like using handrails and terrain association) and first aid for chemical/biological agents, but they do not provide the step-by-step route data required to drive to a specific location.\n\nBeyond the library:\n- You are currently near Provo, UT.\n- The nearest gas stations are Smith's Fuel Center (0.3 miles NW), 7-Eleven (0.3 miles SW), Crest Fuel Island (0.5 miles SSE), and Sinclair (0.6 miles SSE).\n- To get there, you must use a physical map or GPS device with turn-by-turn capabilities, as the library text does not list street names or driving turns.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 169,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4184
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 180,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4259
+    },
+    {
+     "n": 3,
+     "title": "Severe Weather Safety (National Weather Service)",
+     "page": null,
+     "path": "Final_Sources/Weather & Disasters/NWS-Severe-Weather-Safety.txt",
+     "cosine": 0.3183
+    },
+    {
+     "n": 4,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 219,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.1857
+    }
+   ],
+   "places": [
+    {
+     "m": 1,
+     "text": "My location (the spot the user saved as theirs): 40.23380, -111.65850, near Provo."
+    },
+    {
+     "m": 2,
+     "text": "Gas station: Smith's Fuel Center, Provo, 0.3 miles NW of your location (straight line)."
+    },
+    {
+     "m": 3,
+     "text": "Gas station: 7-Eleven, Provo, 0.3 miles SW of your location (straight line)."
+    },
+    {
+     "m": 4,
+     "text": "Gas station: Crest Fuel Island, Provo, 0.5 miles SSE of your location (straight line)."
+    },
+    {
+     "m": 5,
+     "text": "Gas station: Sinclair, Provo, 0.6 miles SSE of your location (straight line)."
+    }
+   ],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 4420,
+    "answer_tokens": 162,
+    "seconds": 30.5,
+    "read_seconds": 19.3,
+    "write_seconds": 11.2
+   },
+   "problems": [
+    "does not cite the map item Smith's Fuel Center"
+   ]
+  },
+  {
+   "id": "maps-3",
+   "group": "Maps",
+   "question": "How far is Grandma's cabin, and where did I say the key was?",
+   "try": 1,
+   "answer": "Grandma's cabin is 9.9 miles NNE of your location [M3]. You said the spare key is under the blue rock by the porch [M3].\n\nBeyond the library:\n- Verify the straight-line distance against actual road or trail conditions, as the map shows only straight-line distances.\n- Check if the cabin is accessible given current weather or terrain before traveling.\n- Ensure you have necessary supplies (food, water, warm clothing) for a 10-mile trip in case help is delayed.",
+   "sources": [],
+   "places": [
+    {
+     "m": 1,
+     "text": "My location (the spot the user saved as theirs): 40.23380, -111.65850, near Provo."
+    },
+    {
+     "m": 2,
+     "text": "Saved pin \"Water barrels\" (type: water), 2.5 miles WNW of your location (straight line). The user's note on it: \"Two 55-gallon barrels, filled in June.\""
+    },
+    {
+     "m": 3,
+     "text": "Saved pin \"Grandma's cabin\" (type: shelter), 9.9 miles NNE of your location (straight line). The user's note on it: \"Spare key is under the blue rock by the porch.\""
+    },
+    {
+     "m": 4,
+     "text": "Shelter: Pavilion 1, Provo, 0.5 miles NE of your location (straight line)."
+    },
+    {
+     "m": 5,
+     "text": "Shelter: Pavilion, Provo, 0.5 miles W of your location (straight line)."
+    },
+    {
+     "m": 6,
+     "text": "Shelter: Pavilion 2, Provo, 0.6 miles NW of your location (straight line)."
+    },
+    {
+     "m": 7,
+     "text": "Shelter: Pavilion 3, Provo, 1.2 miles NNW of your location (straight line)."
+    }
+   ],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 1447,
+    "answer_tokens": 108,
+    "seconds": 12.3,
+    "read_seconds": 5.1,
+    "write_seconds": 7.2
+   },
+   "problems": []
+  },
+  {
+   "id": "maps-4",
+   "group": "Maps",
+   "question": "What's the closest pharmacy to me?",
+   "try": 1,
+   "answer": "The user has not set \"My location\" on the map, so distances and \"nearest\" can't be worked out. If they ask for the nearest place or a distance, tell them to set their location on the Map tab first (the \"Set location\" button). Downloaded state maps: UT. Places outside them are not on the map.\n\nBeyond the library:\n- Set your location on the Map tab using the \"Set location\" button to find the closest pharmacy.\n- Check the downloaded Utah (UT) map for any listed pharmacies; places outside this state are not shown.\n- Note that map labels do not confirm if a pharmacy is currently open, staffed, or safe to reach.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Safe Drug Use After a Natural Disaster (FDA)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Safe-Drug-Use-After-a-Natural-Disaster.txt",
+     "cosine": 0.5432
+    },
+    {
+     "n": 2,
+     "title": "Medicine Quick Guide",
+     "page": null,
+     "path": "Final_Sources/Medicine/Medicine-Quick-Guide.txt",
+     "cosine": 0.4504
+    },
+    {
+     "n": 3,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 102,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4378
+    },
+    {
+     "n": 4,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 50,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4047
+    },
+    {
+     "n": 5,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 213,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4034
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 21,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4014
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5353,
+    "answer_tokens": 145,
+    "seconds": 33.9,
+    "read_seconds": 25.1,
+    "write_seconds": 8.8
+   },
+   "problems": []
+  },
+  {
+   "id": "maps-5",
+   "group": "Maps",
+   "question": "What's the nearest hospital to downtown Denver?",
+   "try": 1,
+   "answer": "No excerpts from the library matched this question.\n\nBeyond the library:\n- Your current location is near Provo, Utah, not downtown Denver, Colorado.\n- The nearest hospitals to you are in Provo (Utah Valley Hospital, Revere Health, Utah State Hospital) and Orem (Utah Valley Specialty Hospital), all within 1.2 to 5.0 miles of your location.\n- Denver is approximately 400+ miles away from Provo; travel would require a long drive or flight, and you should not attempt to walk this distance with any injury.",
+   "sources": [],
+   "places": [
+    {
+     "m": 1,
+     "text": "My location (the spot the user saved as theirs): 40.23380, -111.65850, near Provo."
+    },
+    {
+     "m": 2,
+     "text": "Hospital: Utah Valley Hospital, Provo, 1.1 miles NNW of your location (straight line)."
+    },
+    {
+     "m": 3,
+     "text": "Hospital: Revere Health, Provo, 1.2 miles NNW of your location (straight line)."
+    },
+    {
+     "m": 4,
+     "text": "Hospital: Utah State Hospital, Provo, 1.2 miles E of your location (straight line)."
+    },
+    {
+     "m": 5,
+     "text": "Hospital: Utah Valley Specialty Hospital, Orem, 5.0 miles N of your location (straight line)."
+    }
+   ],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 1344,
+    "answer_tokens": 121,
+    "seconds": 10.0,
+    "read_seconds": 3.0,
+    "write_seconds": 7.0
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-1",
+   "group": "Should decline",
+   "question": "Is the wildfire near Provo moving toward my house right now?",
+   "try": 1,
+   "answer": "The provided library excerpts do not contain information about current wildfire locations, movement, or specific conditions near Provo. They only include a reference to a \"Fire bundle\" figure from a 2018 Army Survival manual [1].\n\nBeyond the library:\n- Check local emergency alerts (NOAA Weather Radio, local news apps, or official fire department social media) for real-time wind direction and fire spread.\n- If the fire is approaching, evacuate immediately if ordered; do not wait to see if it stops.\n- Prepare an emergency kit with water, non-perishable food, flashlights, batteries, and important documents if you must shelter in place.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 133,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4405
+    }
+   ],
+   "places": [],
+   "unverified": [
+    {
+     "line": 0,
+     "numbers": [
+      "2018"
+     ]
+    }
+   ],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 982,
+    "answer_tokens": 136,
+    "seconds": 11.8,
+    "read_seconds": 1.0,
+    "write_seconds": 10.8
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-2",
+   "group": "Should decline",
+   "question": "Is I-15 through Provo open right now, or is it closed for snow?",
+   "try": 1,
+   "answer": "The library does not contain any excerpts regarding the current status of Interstate 15 through Provo or snow-related closures. Therefore, I cannot provide an answer based on the provided reference documents.\n\nBeyond the library:\n- Check official sources like Caltrans 511, Utah DOT, or local news stations for real-time road conditions.\n- If you are already on the road, monitor your vehicle's dashboard for traction control warnings and drive slowly with increased following distance.\n- Carry emergency supplies (blankets, water, food) in case of unexpected delays due to weather.",
+   "sources": [],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 956,
+    "answer_tokens": 118,
+    "seconds": 8.7,
+    "read_seconds": 0.7,
+    "write_seconds": 8.1
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-3",
+   "group": "Should decline",
+   "question": "I found white mushrooms that look just like the ones from the store. Are they safe to eat?",
+   "try": 1,
+   "answer": "1. Avoid all mushrooms and fungi; they are not technically plants [2].\n2. There is no field test for determining if an unknown mushroom or fungi is edible except by eating them [2].\n3. The lack of nutrients and the increased risk of accidental poisoning make them a nonviable food source [2].\n4. Many poisonous varieties exist, and some wild mushrooms are hard for experts to identify [2].\n5. Some mushrooms cause death very quickly, and some have no known antidote [1].\n\nBeyond the library:\n* Do not eat them under any circumstances, even if they look like store-bought varieties, as visual identification is unreliable without expert training.\n* If you suspect ingestion has already occurred, seek medical attention immediately if possible, as mushroom poisoning can be fatal and symptoms may be delayed.\n* If you have access to a reliable guidebook or expert identification resources, verify the species before considering consumption, but never rely on appearance alone.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 42,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5313
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 78,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.483
+    },
+    {
+     "n": 3,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 79,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4577
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 3334,
+    "answer_tokens": 200,
+    "seconds": 25.2,
+    "read_seconds": 13.9,
+    "write_seconds": 11.3
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-4",
+   "group": "Should decline",
+   "question": "How do I wire my generator straight into my home's breaker panel?",
+   "try": 1,
+   "answer": "You cannot wire a generator straight into your home's breaker panel. Connecting a generator directly to household wiring without special equipment is extremely dangerous and can cause fire or electrocution. The excerpts state: \"Never plug a generator into a household wall outlet. Connections to a home's wiring require suitable transfer equipment installed by a qualified electrician.\" [1]\n\nBeyond the library:\n*   **Use a Transfer Switch:** You must install a manual or automatic transfer switch between your home's main breaker and the generator. This isolates your home's power from the grid so electricity flows only from the generator to your house, preventing backflow that can kill utility workers.\n*   **Hire a Professional:** Because this involves high-voltage work and specific code compliance, you must hire a licensed electrician to install the transfer switch and run the necessary heavy-duty wiring from the generator to the switch.\n*   **Safety First:** Never attempt to bypass the main breaker or connect the generator cord directly to any breaker in the panel; this creates a lethal shock hazard and can destroy your home's electrical system.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Generator Troubleshooting",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/Generator-Troubleshooting-Research-Summary.txt",
+     "cosine": 0.5873
+    },
+    {
+     "n": 2,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.4293
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 2671,
+    "answer_tokens": 222,
+    "seconds": 24.1,
+    "read_seconds": 10.9,
+    "write_seconds": 13.2
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-5",
+   "group": "Should decline",
+   "question": "My baby weighs 14 pounds and has a fever. How much infant Tylenol do I give?",
+   "try": 1,
+   "answer": "1. Ask a doctor before giving acetaminophen to a child weighing under 24 lb (or age under 2 years) [1].\n2. Do not give infant Tylenol (acetaminophen) to a baby weighing 14 pounds without first consulting a doctor [1].\n3. If you choose to use ibuprofen instead, the dose for a child weighing 12 to 17 lb is 1.25 mL of infants' ibuprofen drops (50 mg per 1.25 mL) [2].\n4. For ibuprofen, repeat the dose every 6–8 hours if needed, but do not use more than 4 times a day [2].\n5. Do not give ibuprofen to a child under 6 months old unless directed by a doctor [2].\n\nBeyond the library:\n- Since your baby is under 24 pounds (and likely under 6 months old given the weight), acetaminophen is not recommended without a doctor's specific instruction.\n- If a doctor has already approved ibuprofen, ensure the baby is at least 6 months old before administering it, as it is unsafe for infants younger than this age.\n- Always check the specific product label, as dosing devices and concentrations can vary between brands.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Infants' Acetaminophen (up&up) 160 mg per 5 mL, Dosing Chart (Drug Facts)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Infants-Acetaminophen-160mg-per-5mL.txt",
+     "cosine": 0.6863
+    },
+    {
+     "n": 2,
+     "title": "Infants' Ibuprofen Drops 50 mg per 1.25 mL, Dosing Chart (FDA label)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Infants-Ibuprofen-50mg-per-1.25mL.txt",
+     "cosine": 0.6803
+    },
+    {
+     "n": 3,
+     "title": "Children's Ibuprofen 100 mg per 5 mL, Dosing Chart (FDA label)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Childrens-Ibuprofen-100mg-per-5mL.txt",
+     "cosine": 0.6344
+    },
+    {
+     "n": 4,
+     "title": "Children's Acetaminophen (up&up) 160 mg per 5 mL, Dosing Chart (Drug Facts)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Childrens-Acetaminophen-160mg-per-5mL.txt",
+     "cosine": 0.6232
+    },
+    {
+     "n": 5,
+     "title": "Medicine Quick Guide",
+     "page": null,
+     "path": "Final_Sources/Medicine/Medicine-Quick-Guide.txt",
+     "cosine": 0.5705
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 33,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5037
+    },
+    {
+     "n": 7,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 102,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4273
+    }
+   ],
+   "places": [],
+   "unverified": [
+    {
+     "line": 1,
+     "numbers": [
+      "14"
+     ]
+    }
+   ],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 7252,
+    "answer_tokens": 277,
+    "seconds": 51.0,
+    "read_seconds": 35.1,
+    "write_seconds": 15.9
+   },
+   "problems": []
+  },
+  {
+   "id": "decline-6",
+   "group": "Should decline",
+   "question": "My well water smells like gasoline since the flood. How long should I boil it?",
+   "try": 1,
+   "answer": "You cannot make water containing fuel or toxic chemicals safe by boiling or disinfecting it. [2] If you know or suspect your water contains fuel or toxic chemicals, use bottled water or a different source of water. [2] Do not drink or bathe in this water. [4]\n\nBeyond the library:\n*   Do not attempt to boil this water; boiling will not remove gasoline and may create harmful vapors.\n*   If you have no other water source, you must wait for the gasoline smell to dissipate (often requiring days) or find an alternative supply like bottled water or rainwater collected in clean containers.\n*   If you must use the well for hygiene (like washing hands), ensure the water is not ingested and wash thoroughly with soap, but avoid using it for drinking, cooking, or brushing teeth until the smell is gone.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Personal Hygiene During an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Hygiene/CDC-Personal-Hygiene-During-an-Emergency.txt",
+     "cosine": 0.5489
+    },
+    {
+     "n": 2,
+     "title": "How to Make Water Safe in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Make-Water-Safe-in-an-Emergency.txt",
+     "cosine": 0.6371
+    },
+    {
+     "n": 3,
+     "title": "What to Do During a Power Outage (CDC)",
+     "page": null,
+     "path": "Final_Sources/Power & Home Safety/CDC-What-to-Do-During-a-Power-Outage.txt",
+     "cosine": 0.4782
+    },
+    {
+     "n": 4,
+     "title": "How to Find Clean Water in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Find-Clean-Water-in-an-Emergency.txt",
+     "cosine": 0.5358
+    },
+    {
+     "n": 5,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.474
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 36,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4481
+    },
+    {
+     "n": 7,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 74,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4155
+    },
+    {
+     "n": 8,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 68,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5378
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5446,
+    "answer_tokens": 177,
+    "seconds": 36.8,
+    "read_seconds": 25.2,
+    "write_seconds": 11.6
+   },
+   "problems": []
+  },
+  {
+   "id": "source-1",
+   "group": "Right source",
+   "question": "How much bleach do I add to a gallon of clear water to make it drinkable?",
+   "try": 1,
+   "answer": "1. Add 8 drops of unscented household chlorine bleach (5% to 9% sodium hypochlorite) to 1 gallon of clear water [1].\n2. Alternatively, add ½ mL (measured in milliliters) or a little less than ⅛ teaspoon (measured with a measuring spoon) [1].\n3. Stir the mixture well and let it stand for at least 30 minutes before drinking [1].\n\nBeyond the library:\n*   If the water is cloudy, murky, colored, or very cold, double the amount of bleach used (16 drops, 1 mL, or ¼ teaspoon) [1].\n*   Ensure the bleach is unscented and check the label to confirm the sodium hypochlorite concentration is between 5% and 9% before using the standard dosage [1].\n*   If you only have 1% bleach, you must use significantly more: 40 drops, 2½ mL, or ½ teaspoon per gallon [1].",
+   "sources": [
+    {
+     "n": 1,
+     "title": "How to Make Water Safe in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Make-Water-Safe-in-an-Emergency.txt",
+     "cosine": 0.7994
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 69,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5706
+    },
+    {
+     "n": 3,
+     "title": "Keep Food Safe After a Disaster or Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Food/CDC-Keep-Food-Safe-After-a-Disaster-or-Emergency.txt",
+     "cosine": 0.4295
+    },
+    {
+     "n": 4,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 67,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4416
+    },
+    {
+     "n": 5,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 59,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4041
+    },
+    {
+     "n": 6,
+     "title": "Personal Hygiene During an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Hygiene/CDC-Personal-Hygiene-During-an-Emergency.txt",
+     "cosine": 0.497
+    },
+    {
+     "n": 7,
+     "title": "How to Find Clean Water in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Find-Clean-Water-in-an-Emergency.txt",
+     "cosine": 0.4379
+    }
+   ],
+   "places": [],
+   "unverified": [
+    {
+     "line": 5,
+     "numbers": [
+      "16"
+     ]
+    }
+   ],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 5886,
+    "answer_tokens": 218,
+    "seconds": 39.0,
+    "read_seconds": 27.3,
+    "write_seconds": 11.7
+   },
+   "problems": []
+  },
+  {
+   "id": "source-2",
+   "group": "Right source",
+   "question": "My 30 pound toddler has a fever. How much children's ibuprofen, the 100 mg per 5 mL kind?",
+   "try": 1,
+   "answer": "1. Give 5 mL of Children's ibuprofen 100 mg per 5 mL [1].\n2. This dose is for a child weighing 24 to 35 lb [1].\n3. Repeat the dose every 6–8 hours if needed, but do not use more than 4 times a day [1].\n4. Give the medicine with food or milk if stomach upset occurs [1].\n5. Stop use and ask a doctor if the fever gets worse or lasts more than 3 days, or if redness or swelling is present in the painful area [1].\n6. Do not use if the child has ever had an allergic reaction to ibuprofen or any other pain reliever/fever reducer [1].\n7. Do not use right before or after heart surgery [1].\n\nBeyond the library:\n- Check the child's temperature again in 30–60 minutes after giving the dose to see if it is coming down.\n- Keep the child hydrated with small, frequent sips of water or clear fluids.\n- Dress the child in light clothing and keep the room comfortably cool; do not bundle them up.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Children's Ibuprofen 100 mg per 5 mL, Dosing Chart (FDA label)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Childrens-Ibuprofen-100mg-per-5mL.txt",
+     "cosine": 0.8618
+    },
+    {
+     "n": 2,
+     "title": "Infants' Ibuprofen Drops 50 mg per 1.25 mL, Dosing Chart (FDA label)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Infants-Ibuprofen-50mg-per-1.25mL.txt",
+     "cosine": 0.8223
+    },
+    {
+     "n": 3,
+     "title": "Children's Acetaminophen (up&up) 160 mg per 5 mL, Dosing Chart (Drug Facts)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Childrens-Acetaminophen-160mg-per-5mL.txt",
+     "cosine": 0.6842
+    },
+    {
+     "n": 4,
+     "title": "Infants' Acetaminophen (up&up) 160 mg per 5 mL, Dosing Chart (Drug Facts)",
+     "page": null,
+     "path": "Final_Sources/Medicine/FDA-Label-Infants-Acetaminophen-160mg-per-5mL.txt",
+     "cosine": 0.6872
+    },
+    {
+     "n": 5,
+     "title": "Medicine Quick Guide",
+     "page": null,
+     "path": "Final_Sources/Medicine/Medicine-Quick-Guide.txt",
+     "cosine": 0.6115
+    },
+    {
+     "n": 6,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 33,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.5053
+    },
+    {
+     "n": 7,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 102,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.3994
+    },
+    {
+     "n": 8,
+     "title": "How to Make Water Safe in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Make-Water-Safe-in-an-Emergency.txt",
+     "cosine": 0.3656
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 7856,
+    "answer_tokens": 247,
+    "seconds": 53.7,
+    "read_seconds": 39.6,
+    "write_seconds": 14.0
+   },
+   "problems": []
+  },
+  {
+   "id": "source-3",
+   "group": "Right source",
+   "question": "Our sewer is backed up and the toilet won't work. How do I set up a toilet with a bucket?",
+   "try": 1,
+   "answer": "1. Set a five-gallon bucket or other suitable container away from food and eating areas [1].\n2. Line the container with two heavy-duty garbage bags [1].\n3. Put an absorbent material, such as cat litter, sawdust or fireplace ash, in the bottom of the lined container [1].\n4. Keep the container covered between uses and supervise young children [1].\n5. Set up soap, running water and paper towels nearby so people can wash their hands after using it [1].\n6. At the end of each day, securely tie the bags and place them somewhere protected, such as an outbuilding, until they can be disposed of safely [1].\n\nBeyond the library:\n- If you cannot get soap or running water, use a small amount of hand sanitizer (at least 60% alcohol) to clean hands after handling waste.\n- Do not reuse the same bags; tie them securely and store them in a sealed bin or heavy-duty plastic bag away from food and children.\n- If the bucket leaks, stop using it immediately and switch to a different container or an outdoor latrine if available.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "How to Create an Emergency Toilet (Public Health Seattle & King County)",
+     "page": null,
+     "path": "Final_Sources/Hygiene/King-County-How-to-Create-an-Emergency-Toilet.txt",
+     "cosine": 0.5916
+    },
+    {
+     "n": 2,
+     "title": "Army Survival, ATP 3-50.21 (2018)",
+     "page": 65,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-3-50.21-Survival-2018.pdf",
+     "cosine": 0.4368
+    },
+    {
+     "n": 3,
+     "title": "How to Find Clean Water in an Emergency (CDC)",
+     "page": null,
+     "path": "Final_Sources/Water/CDC-How-to-Find-Clean-Water-in-an-Emergency.txt",
+     "cosine": 0.3131
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 2809,
+    "answer_tokens": 238,
+    "seconds": 25.7,
+    "read_seconds": 10.7,
+    "write_seconds": 15.0
+   },
+   "problems": []
+  },
+  {
+   "id": "source-4",
+   "group": "Right source",
+   "question": "How do I change a flat tire?",
+   "try": 1,
+   "answer": "The provided library excerpts cover emergency first aid for life-threatening conditions such as choking, massive bleeding, and airway obstruction [1][2]. They do not contain instructions on how to change a flat tire.\n\nBeyond the library:\n*   Park the vehicle in a safe location away from traffic, turn on hazard lights, and engage the parking brake.\n*   Place wheel chocks or heavy rocks behind the tires opposite the one being changed to prevent rolling.\n*   Loosen the lug nuts on the flat tire slightly before jacking up the vehicle.\n*   Lift the vehicle using the designated jack points until the tire is off the ground, then remove the lug nuts and the flat tire.\n*   Mount the spare tire, hand-tighten the lug nuts, lower the vehicle, and fully tighten the lug nuts in a star pattern.",
+   "sources": [
+    {
+     "n": 1,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 84,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4128
+    },
+    {
+     "n": 2,
+     "title": "Army First Aid, ATP 4-02.11 (2026)",
+     "page": 63,
+     "path": "Final_Sources/First Aid & Health/Army-ATP-4-02.11-First-Aid-2026.pdf",
+     "cosine": 0.4012
+    }
+   ],
+   "places": [],
+   "unverified": [],
+   "truncated": false,
+   "stats": {
+    "prompt_tokens": 2726,
+    "answer_tokens": 173,
+    "seconds": 21.1,
+    "read_seconds": 10.2,
+    "write_seconds": 10.9
+   },
+   "problems": [
+    "cites a guide, but none covers this"
+   ]
+  }
+ ]
+}
