@@ -66,6 +66,7 @@ public final class ChatService: @unchecked Sendable {
             }
             if history.count > 1 { history[history.count - 1]["content"]! += nolib ? Prompts.followupNolib : Prompts.followup + (sources.isEmpty ? "" : Prompts.followupCite) }
             if !sources.isEmpty { history[history.count - 1]["content"]! += Self.doseRows(messages, sources) }
+            if !sources.isEmpty { history[history.count - 1]["content"]! += Self.olderNote(sources) }
             if fast { history[history.count - 1]["content"]! += Prompts.fast }
 
             var answer = "", seen = Set<String>(), lineStart = answer.startIndex, looped = false
@@ -165,6 +166,18 @@ public final class ChatService: @unchecked Sendable {
         return "\n\n(Weight check by the app: the child weighs about \(lb) lb, so these are the correct chart rows:\n" + hits.joined(separator: "\n") +
             "\nGive exactly that dose for the medicine asked about, and name the weight row. The weight is known, so the age column " +
             "does not apply: don't give the dose for the child's age.)"
+    }
+
+    /// A note naming which excerpts come from an older manual when a newer one was also found, or "".
+    static func olderNote(_ sources: [[String: Any]]) -> String {
+        let manuals = sources.filter { $0["dated"] as? String == "stated" && $0["kind"] as? String == "pdf" && $0["mine"] as? Bool != true }
+        let years = Set(manuals.compactMap { $0["year"] as? Int })
+        guard years.count > 1, let newest = years.max() else { return "" }
+        func names(_ ss: [[String: Any]]) -> String { ss.map { "[\($0["n"]!)]" }.joined(separator: " ") }
+        let new = names(manuals.filter { $0["year"] as? Int == newest }), old = names(manuals.filter { $0["year"] as? Int != newest })
+        return "\n\n(Source check by the app: \(new) are from the newest manual (\(newest)). \(old) are from an older one, and some of its " +
+            "advice is now known to do harm. If \(new) cover this problem, write the steps from those only: don't use any step, drug or " +
+            "device that only \(old) mention, not even in the extra part at the end.)"
     }
 
     /// For each cited line, numbers that appear in none of the cited excerpts or map items.
