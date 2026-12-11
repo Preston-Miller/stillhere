@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5A1000000000000000000011 /* StillhereAI in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1000000000000000000013 /* StillhereAI */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		5A1000000000000000000001 /* Stillhere.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stillhere.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -19,6 +23,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A1000000000000000000011 /* StillhereAI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +66,9 @@
 				5A1000000000000000000002 /* Stillhere */,
 			);
 			name = Stillhere;
+			packageProductDependencies = (
+				5A1000000000000000000013 /* StillhereAI */,
+			);
 			productName = Stillhere;
 			productReference = 5A1000000000000000000001 /* Stillhere.app */;
 			productType = "com.apple.product-type.application";
@@ -89,6 +97,9 @@
 			);
 			mainGroup = 5A1000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A1000000000000000000012 /* XCLocalSwiftPackageReference "StillhereAI" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A1000000000000000000005 /* Products */;
 			projectDirPath = "";
@@ -185,11 +196,17 @@
 		5A100000000000000000000F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stillhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VKPHQN7W3S;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = stillhere;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Stillhere listens when you tap the microphone, so you can ask a question out loud. What you say is turned into text on this device and never leaves it.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Stillhere turns what you say into text on this device, so you can ask questions out loud. Nothing is sent anywhere.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Stillhere shows where you are on the offline map and finds the nearest hospitals, water and other places from there. Your location stays on this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -199,7 +216,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stillhere.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillhereoffline.ios;
 				PRODUCT_NAME = Stillhere;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -210,11 +227,17 @@
 		5A1000000000000000000010 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Stillhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VKPHQN7W3S;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = stillhere;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = NO;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Stillhere listens when you tap the microphone, so you can ask a question out loud. What you say is turned into text on this device and never leaves it.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Stillhere turns what you say into text on this device, so you can ask questions out loud. Nothing is sent anywhere.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Stillhere shows where you are on the offline map and finds the nearest hospitals, water and other places from there. Your location stays on this device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -224,7 +247,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stillhere.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stillhereoffline.ios;
 				PRODUCT_NAME = Stillhere;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -254,6 +277,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5A1000000000000000000012 /* XCLocalSwiftPackageReference "StillhereAI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = StillhereAI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5A1000000000000000000013 /* StillhereAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StillhereAI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5A100000000000000000000A /* Project object */;
 }
